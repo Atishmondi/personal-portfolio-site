@@ -1,0 +1,23 @@
+{
+ "glucose_min": 40.0,
+ "glucose_max": 400.0,
+ "test_windows": 1808,
+ "transformer": [
+  5.8,
+  6.9,
+  8.8,
+  11.0,
+  13.7,
+  16.4
+ ],
+ "transformer_all": 10.4,
+ "lstm": [
+  3.6,
+  5.4,
+  8.0,
+  10.5,
+  13.2,
+  15.6
+ ],
+ "lstm_all": 9.4
+}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Architecture, Dissected</title>
+<meta name="description" content="An interactive blueprint of one rental booking becoming an invoice, in three architectures, with the project's real failure-recovery results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body><a href="../../rental-architecture.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<a class="skip" href="#text-version">Skip to the text version</a>
+
+<header>
+  <div class="modebar"><a class="eli5-link" href="eli5.html">Explain it in 6 pictures</a><a class="modebtn" href="index.html">Show the simple version</a></div>
+  <p class="eyebrow tech">Rental Architecture, Dissected · rental-system</p>
+</header>
+
+<main>
+  <div class="hero-grid">
+  <div class="hero-ctl">
+  <h1>Can the shop keep taking bookings when invoicing breaks?</h1>
+  <p class="lede tech">One camera booking (3 days at 500 a day) travels from <code>book()</code> to an invoice row, in three builds of the same rental system: A keeps everything in one transaction, B moves invoicing into a module but keeps the transaction, C hands it to a separate worker through an outbox. Pick a build and a failure; the numbers are the project's own recorded runs. Hover or tap any box for its spec; click it for the formula and the exact line of code.</p>
+  <form class="controls" aria-label="Experiment settings" onsubmit="return false">
+    <fieldset>
+      <legend>Architecture <span class="hint tech">how the invoice gets written</span></legend>
+      <div class="seg" id="arch"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Failure <span class="hint tech">injected fault, then recovery</span></legend>
+      <div class="seg" id="scn"></div>
+    </fieldset>
+  </form>
+  <div class="try" aria-label="Quick examples" role="group">
+    <span>Try:</span>
+    <button type="button" data-try="split|storage_failure|outbox">C keeps the booking while invoices fail</button>
+    <button type="button" data-try="coupled|storage_failure|booking">A rejects it instead</button>
+    <button type="button" data-try="split|exit_after_commit|worker">Worker crashes after saving</button>
+    <button type="button" data-try="split|duplicate|invoice">Same event delivered twice</button>
+  </div>
+  <p class="note" id="combo-note" role="status"></p>
+  </div>
+  </div>
+
+  <figure class="sheet">
+    <svg id="diagram" viewBox="0 0 1200 470" role="group" aria-labelledby="dg-title">
+      <title id="dg-title">Diagram of one booking becoming an invoice. Each box is a button that opens its details.</title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0V10" stroke="currentColor" stroke-width="1.5"/></marker>
+      </defs>
+
+      <!-- dimension lines: which SQLite file holds what -->
+      <g class="dim" id="dim-one">
+        <line x1="320" y1="74" x2="1180" y2="74" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="750" y="66">ONE FILE: booking.sqlite · BOOKINGS + INVOICES</text>
+      </g>
+      <g class="dim" id="dim-two">
+        <line x1="320" y1="74" x2="875" y2="74" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="597" y="66">booking.sqlite · BOOKINGS + OUTBOX</text>
+        <line x1="885" y1="74" x2="1180" y2="74" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="1032" y="66">invoice.sqlite</text>
+      </g>
+      <g class="dim">
+        <line x1="20" y1="300" x2="140" y2="300" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="80" y="318">3 DAYS × 500</text>
+      </g>
+
+      <!-- flow arrows -->
+      <g class="flow">
+        <path d="M140 225H168" marker-end="url(#arr)"/>
+        <path d="M290 225H333" marker-end="url(#arr)"/>
+        <path d="M495 225H523" marker-end="url(#arr)"/>
+        <g id="flow-split"><path d="M685 225H733" marker-end="url(#arr)"/><path d="M860 225H888" marker-end="url(#arr)"/><path d="M1005 225H1033" marker-end="url(#arr)"/></g>
+        <path id="flow-direct" d="M685 175H712V124H1107V138" marker-end="url(#arr)"/>
+        <path d="M1107 255V288" marker-end="url(#arr)"/>
+        <path class="loop" id="loop" d="M1107 395V425H80V282" marker-end="url(#arr)"/>
+      </g>
+      <text class="ann" id="direct-note" x="910" y="117">SAME TRANSACTION, SAME FILE</text>
+      <text class="pf loop-p" id="loop-plain" x="560" y="445"></text><text class="ann" id="loop-note" x="560" y="445"></text>
+
+      <!-- transaction enclosure -->
+      <rect class="encl" x="320" y="100" width="380" height="258"/>
+      <text class="ann left" x="330" y="118">ONE SQLITE TRANSACTION · BEGIN IMMEDIATE</text>
+      <text class="pf left" id="tx-plain" x="330" y="346"></text><text class="ann left" id="tx-note" x="330" y="346"></text>
+
+      <g class="part" data-part="request" transform="translate(20 170)">
+        <rect width="120" height="110"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">1</text>
+        <text class="t" x="60" y="24">book()</text>
+        <text class="s" x="60" y="46">item: camera</text>
+        <text class="s" x="60" y="64">Oct 20 → Oct 23</text>
+        <text class="s hl" x="60" y="90">rate "500"</text>
+        <text class="fault-label" x="60" y="106">fault: sent twice</text>
+        <g class="ico"><rect x="44" y="14" width="32" height="28" rx="3"/><path d="M44 23h32M52 10v8M68 10v8"/><path class="acc" d="M52 31h6v6h-6z"/></g><text class="pn" x="60" y="70">Book a camera</text><text class="pf" x="60" y="90">3 days</text>
+      </g>
+
+      <g class="part" data-part="price" transform="translate(170 170)">
+        <rect width="120" height="110"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">2</text>
+        <text class="t" x="60" y="24">terms()</text>
+        <text class="s" x="60" y="46">500 → 50000 minor</text>
+        <text class="s" x="60" y="64">× 3 days</text>
+        <text class="s hl" x="60" y="90">= 150000</text>
+        <g class="ico"><rect x="46" y="12" width="28" height="34" rx="2"/><path d="M52 20h16M52 27h16M52 34h10"/><path class="acc" d="M52 41h16"/></g><text class="pn" x="60" y="70">Work out price</text><text class="pf" x="60" y="90">1,500.00</text>
+      </g>
+
+      <g class="part" data-part="booking" transform="translate(335 150)">
+        <rect width="160" height="150"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">3</text>
+        <text class="t" x="80" y="26">BOOKINGS</text>
+        <text class="s" x="80" y="52">same id → same reply</text>
+        <text class="s" x="80" y="72">overlap → reject</text>
+        <text class="s hl" x="80" y="100">INSERT … version 1</text>
+        <text class="s" x="80" y="128">booking.sqlite</text>
+        <g class="ico"><path d="M66 20h28v34H66z"/><path d="M72 28h16M72 35h16M72 42h10"/><path class="acc" d="M86 48l4 4 8-9"/></g><text class="pn" x="80" y="84">Write it down</text><text class="pf" x="80" y="104">no double booking</text>
+      </g>
+
+      <g class="part" data-part="handoff" transform="translate(525 150)">
+        <rect width="160" height="150"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">4</text>
+        <text class="t" x="80" y="26">INVOICE HANDOFF</text>
+        <text class="s" id="ho-name" x="80" y="52"></text>
+        <text class="s hl" id="ho-code" x="80" y="80"></text>
+        <text class="s" id="ho-sub" x="80" y="106"></text>
+        <text class="s" x="80" y="128">app.py:46–53</text>
+        <g class="ico"><path d="M62 36h22"/><path d="M84 36l14-12M84 36h14M84 36l14 12"/><circle class="solid" cx="98" cy="24" r="3"/><circle class="solid" cx="98" cy="36" r="3"/><circle class="solid" cx="98" cy="48" r="3"/></g><text class="pn" x="80" y="84">Make the invoice</text><text class="pf" id="ho-plain" x="80" y="104"></text>
+      </g>
+
+      <g class="part dp" data-part="outbox" transform="translate(735 165)">
+        <rect width="125" height="120"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">5</text>
+        <text class="t" x="62" y="24">OUTBOX +</text>
+        <text class="t" x="62" y="42">DISPATCHER</text>
+        <text class="s" x="62" y="64">delivered = 0 rows</text>
+        <text class="s hl" id="ob-pending" x="62" y="90">stop at 1st failure</text>
+        <text class="s off-label" x="62" y="108">OFF · A and B</text>
+        <g class="ico"><rect x="44" y="14" width="36" height="24" rx="2"/><path d="M44 16l18 13 18-13"/></g><text class="pn" x="62" y="62">Note in outbox</text><text class="pf" x="62" y="80">sent later</text>
+      </g>
+
+      <g class="part dp" data-part="worker" transform="translate(890 165)">
+        <rect width="115" height="120"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">6</text>
+        <text class="t" x="57" y="24">INVOICE</text>
+        <text class="t" x="57" y="42">WORKER</text>
+        <text class="s" x="57" y="64">own process</text>
+        <text class="s hl" x="57" y="90">exit 0 = ack</text>
+        <text class="s off-label" x="57" y="108">OFF · A and B</text>
+        <text class="fault-label" id="worker-fault" x="57" y="138"></text>
+        <g class="ico"><circle cx="57" cy="26" r="13"/><path class="acc" d="M57 18v8l6 4"/></g><text class="pn" x="57" y="62">Separate helper</text><text class="pf" x="57" y="80">writes invoices</text>
+      </g>
+
+      <g class="part" data-part="invoice" transform="translate(1035 140)">
+        <rect width="145" height="115"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">7</text>
+        <text class="t" x="72" y="24">INVOICES</text>
+        <text class="s" id="inv-file" x="72" y="46"></text>
+        <text class="s hl" x="72" y="72">newer version wins</text>
+        <text class="s" x="72" y="94">1 row per booking</text>
+        <text class="fault-label" x="72" y="110">fault: writes rejected</text>
+        <g class="ico"><rect x="54" y="12" width="36" height="28" rx="2"/><path d="M54 24h36"/><path class="acc" d="M66 18h12"/></g><text class="pn" x="72" y="64">Invoice drawer</text><text class="pf" id="inv-plain" x="72" y="84"></text>
+      </g>
+
+      <g class="part" data-part="result" transform="translate(1035 290)">
+        <rect width="145" height="105"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">8</text>
+        <text class="t" x="72" y="22">CHECKED RESULT</text>
+        <text class="big" id="res-big" x="72" y="60">—</text>
+        <text class="s" id="res-sub" x="72" y="84">runs passed</text><text class="pn" x="72" y="22">Did it work?</text><text class="pf" id="res-plain" x="72" y="84"></text>
+      </g>
+
+      <!-- title block -->
+      <g class="titleblock" transform="translate(905 440)">
+        <rect width="285" height="26"/>
+        <text x="10" y="17">RENTAL-SYSTEM · ONE BOOKING · SHEET 1/1</text>
+      </g>
+    </svg>
+    <figcaption class="tech">The dashed box is one SQLite transaction. In A and B the invoice is written inside it; in C only an outbox row is, and a separate worker process writes the invoice later. Parts 5 and 6 are OFF in A and B.</figcaption>
+  </figure>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <div class="panels">
+    <section class="readout" aria-labelledby="ro-h">
+      <h2 id="ro-h">Result</h2>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <div class="stats">
+        <div><span class="k">Runs passed</span><span class="v" id="r-pass">—</span></div>
+        <div><span class="k">Booking during the fault</span><span class="v" id="r-kept">—</span></div>
+        <div><span class="k">Waiting in outbox</span><span class="v" id="r-pending">—</span></div>
+        <div><span class="k">Invoice after recovery</span><span class="v" id="r-inv">—</span></div>
+      </div>
+      <svg id="chart" viewBox="0 0 440 210" role="img" aria-labelledby="chart-t"><title id="chart-t">Recovery time by architecture</title></svg>
+      <p class="fine" id="ceiling"></p>
+    </section>
+
+    <section class="detail" id="detail" aria-labelledby="d-title" tabindex="-1">
+      <p class="eyebrow" id="d-no"></p>
+      <h2 id="d-title"></h2>
+      <p id="d-spec"></p>
+      <h3 class="tech">Formula</h3>
+      <pre class="tech" id="d-formula"></pre>
+      <h3 class="tech">Implemented in</h3>
+      <ul class="tech" id="d-refs"></ul>
+    </section>
+  </div>
+
+  <section class="textver" aria-labelledby="cc-h">
+    <h2 id="cc-h">What the project concluded</h2>
+    <ul id="concl"></ul>
+  </section>
+
+  <section id="text-version" class="textver" aria-labelledby="tv-h">
+    <h2 id="tv-h">Text version</h2>
+    <p>The same content as the diagram, as a list, for the settings chosen above.</p>
+    <ol id="tv-steps"></ol>
+    <h3>All runs</h3>
+    <div class="tablewrap"><table id="tv-table"><caption>Every architecture and failure. Each cell ran 3 times on the same machine; "not applicable" means that build has no separate invoice worker for the fault to hit.</caption></table></div>
+  </section>
+</main>
+
+<footer>
+  <p>Numbers come from <code>data.json</code>, built by <code>build_data.py</code> from the project's <code>outputs/results.json</code> (synthetic, same-host experiment; pass counts are correctness checks, not reliability rates). Code links point to commit <span id="commit"></span>.</p>
+</footer>
+<noscript><p class="note">This page needs JavaScript for the interactive diagram.</p></noscript>
+<script src="app.js?v=2"></script>
+</body>
+</html>

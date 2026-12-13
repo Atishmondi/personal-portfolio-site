@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note124, Dissected</title>
+<meta name="description" content="Six frames that follow one note through the Note124 Discord bot: saved, labelled, and found again in different words.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+body { font-family: -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-size: 14px; color: var(--dim); }
+.top a { color: var(--blue); }
+h1 { font: 380 clamp(30px, 4vw, 48px)/1.06 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--white); margin: 28px 0 8px; max-width: 20ch; }
+.sub { color: var(--dim); margin: 0 0 24px; }
+
+/* board: frames left, pinned diagram right */
+.board { display: grid; grid-template-columns: minmax(0, 3.4fr) minmax(0, 8.6fr); gap: 32px; align-items: start; }
+.board > main { grid-column: 1; grid-row: 1; padding: 0; }
+.navr a { white-space: nowrap; }
+.board > .stage { grid-column: 2; grid-row: 1; }
+/* the pinned diagram */
+.stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.stage > div { width: 100%; }
+.stage .sheet { margin: 0; padding: 12px 16px; }
+body.simple .stage .sheet svg { min-width: 0; aspect-ratio: 1200 / 470; height: auto; }
+body.simple .stage .sheet { overflow: visible; }
+.stage figcaption { display: none; }
+.sheet .part, .sheet .flow, .sheet #loop-plain { transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.dimmed .sheet .part:not(.lit) { opacity: .3; }
+.dimmed .sheet .flow, .dimmed .sheet #loop-plain { opacity: .35; }
+.dimmed .sheet .part.lit > rect { stroke: var(--accent); stroke-width: 2.4; }
+.dimmed.loop-on .sheet .flow, .dimmed.loop-on .sheet #loop-plain { opacity: 1; }
+.sheet .part { cursor: default; }
+
+.navr { display: inline-flex; gap: 18px; align-items: center; }
+.st-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font: 600 13px -apple-system, sans-serif; color: var(--dim); }
+.st-dots { display: inline-flex; gap: 6px; }
+.st-dots i { width: 22px; height: 3px; border-radius: 2px; background: var(--faint); transition: background .4s; }
+.st-dots i.done { background: var(--dim); }
+.st-dots i.now { background: var(--accent); }
+.st-foot { margin-top: 14px; min-height: 76px; }
+.st-now { margin: 0 0 6px; font: 400 19px/1.35 "Fraunces", Georgia, serif; color: var(--white); }
+.st-title { margin: 0 0 14px; font: 400 clamp(22px, 2.2vw, 30px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); }
+.st-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid var(--faint); }
+.st-tiles div { padding: 12px 14px 0 0; }
+.st-tiles div + div { border-left: 1px solid var(--faint); padding-left: 14px; }
+.st-tiles b { display: block; font: 380 clamp(24px, 2.4vw, 34px)/1.1 "Fraunces", Georgia, serif; color: var(--green); letter-spacing: -.01em; }
+.st-tiles b.pend { color: var(--accent); font-style: italic; font-size: 20px; line-height: 1.7; }
+.st-tiles span { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); line-height: 1.35; }
+/* the frames */
+.frames { list-style: none; margin: 0; padding: 0; }
+.frame { min-height: 78vh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: center; align-items: center; padding: 32px 0; border-top: 1px solid var(--faint); opacity: .35; transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.frame.on { opacity: 1; }
+.frame:last-child { min-height: 80vh; }
+.pic { max-width: 220px; background: var(--card); border: 1px solid var(--faint); border-radius: 14px; padding: 14px; }
+.pic svg { width: 100%; height: auto; display: block; }
+.frame h2 { font: 400 clamp(24px, 2.6vw, 32px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); margin: 0 0 10px; }
+.frame h2 .n { color: var(--accent); margin-right: 8px; }
+.frame p { margin: 0 0 10px; max-width: 56ch; color: var(--ink); font-size: 17px; line-height: 1.55; }
+.frame .on-diagram { color: var(--dim); font-size: 14px; }
+.frame .on-diagram b { color: var(--accent); font-weight: 600; }
+.knob { max-width: 420px; margin-top: 18px; }
+.knob label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 6px; }
+.knob input { width: 100%; accent-color: var(--accent); height: 30px; margin: 0; }
+.knob .ticks { width: 100%; }
+.result { font: 380 48px/1.1 "Fraunces", Georgia, serif; color: var(--green); margin: 16px 0 2px; }
+.result.pending { color: var(--accent); font-size: 30px; font-style: italic; }
+.end { margin: 40px 0 72px; padding-top: 20px; border-top: 1px solid var(--faint); display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 15px; color: var(--dim); }
+.end a { color: var(--blue); }
+
+/* picture strokes (named st so they don't clash with the diagram's .s text) */
+.pic .st { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pic .thin { stroke-width: 1.4; opacity: .5; }
+.pic .o { stroke: var(--accent); } .pic .b { stroke: var(--blue); } .pic .g { stroke: var(--green); }
+.pic .f { fill: var(--ink); } .pic .fo { fill: var(--accent); } .pic .fb { fill: var(--blue); }
+.pic .lbl { fill: var(--dim); font: 16px -apple-system, sans-serif; text-anchor: middle; }
+
+@media (max-width: 900px) {
+  .board { display: block; }
+  .st-head { margin-bottom: 6px; }
+  .st-foot { margin-top: 6px; min-height: 0; }
+  .st-now { font-size: 15px; margin-bottom: 2px; }
+  .st-title, .st-now { display: none; }
+  .st-tiles b { font-size: 18px; }
+  .st-tiles b.pend { font-size: 14px; line-height: 1.3; }
+  .st-tiles span { font-size: 11px; }
+  .st-tiles div { padding-top: 6px; }
+  .stage { height: auto; top: 0; z-index: 2; background: var(--paper); padding: 8px 0 10px; border-bottom: 1px solid var(--faint); }
+  body.simple .stage .sheet { padding: 4px; }
+  .frame p { font-size: 16px; }
+  .frame { grid-template-columns: 96px minmax(0, 1fr); align-items: start; min-height: 60vh; }
+  .pic { padding: 8px; }
+}
+@media (max-width: 480px) { .top > span:first-child { display: none; } .navr { width: 100%; justify-content: space-between; } .frame { grid-template-columns: minmax(0, 1fr); gap: 12px; } .frame .pic { width: 96px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.msg { border-left: 2px solid var(--blue); padding-left: 12px; color: var(--dim) !important; }
+.knob .ticks { font-size: 12px; }
+</style>
+</head>
+<body class="simple"><a href="../../note124.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <nav class="top" aria-label="Pages"><span>Note124, Dissected</span><span class="navr"><a href="eli5.html">6 pictures</a><a class="modebtn" href="technical.html">Show the technical version</a></span></nav>
+  <h1>How do you find a note when you’ve forgotten what you wrote?</h1>
+  <p class="sub">Note124 is a Discord bot that remembers things for you. Scroll to follow one note: each frame lights up its part of the real diagram.</p>
+</div>
+<div class="wrap board">
+<div class="stage"><div id="stage">
+  <div class="st-head" aria-hidden="true"><span id="st-step">Frame 1 of 6</span><span class="st-dots" id="st-dots"></span></div>
+  <p class="st-title" id="st-title" aria-hidden="true"></p>
+  <div class="st-foot" id="st-foot" aria-live="polite"><p class="st-now" id="st-now"></p><div class="st-tiles" id="st-tiles"></div></div>
+</div></div>
+<main>
+  <ol class="frames">
+    <li class="frame" data-lit="message" data-set="ok|sleep">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A speech bubble with a moon in it"><path class="st" d="M50 40h200v110H130l-36 34v-34H50z"/><path class="st o" d="M166 66a30 30 0 1 0 22 52a34 34 0 0 1-22-52z"/><path class="st thin" d="M76 80h44M76 100h36M76 120h44"/></svg></div>
+      <div>
+        <h2><span class="n">1 </span>You send a note to yourself</h2>
+        <p class="msg" id="msg"></p><p>You message the bot on Discord and move on. Nothing to file, no folder to pick.</p>
+        
+        <p class="on-diagram">On the diagram: <b>You send a note</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="ai embed" data-set="ok|sleep">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A label with a tag, and dots placed close together or far apart"><path class="st" d="M26 70h66l34 34-34 34H26z"/><circle class="fo" cx="46" cy="104" r="6"/><text class="lbl" x="76" y="170">a label</text><path class="st" d="M166 50v100h108"/><circle class="fo" cx="192" cy="118" r="7"/><circle class="fo" cx="210" cy="102" r="7"/><circle class="fb" cx="254" cy="66" r="7"/><text class="lbl" x="220" y="176">a place on a map</text></svg></div>
+      <div>
+        <h2><span class="n">2 </span>Two AI helpers read it</h2>
+        <p>One writes a short label: a title, a summary and a few tags. The other turns the meaning into a list of numbers, like a spot on a map. Notes about similar things land close together.</p>
+        
+        <p class="on-diagram">On the diagram: <b>AI adds a label</b> and <b>Meaning → numbers</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="embed db" data-set="embed_down|sleep" data-loop="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A notebook with a tick, and a plug that came loose"><rect class="st" x="40" y="44" width="110" height="140" rx="8"/><path class="st" d="M62 44v140"/><path class="st g" d="M82 112l16 16 32-36"/><path class="st o" d="M186 114h26M212 98v32h14a16 16 0 0 0 0-32zM262 104h-14M262 124h-14M262 92v44"/><text class="lbl" x="224" y="172">AI is down</text></svg></div>
+      <div>
+        <h2><span class="n">3 </span>Saved even when the AI is down</h2>
+        <p>Each helper can fail on its own, and your words are still saved. Say the numbers went missing. The first search for that note misses it, but if the AI is back by then, that search also fills in the gap. Ask again and it’s there.</p>
+        
+        <p class="on-diagram">On the diagram: the dashed helper, <b>The notebook</b> and the repair line.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="question words" data-set="ok|sleep">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="Two different words that do not fit together"><rect class="st b" x="28" y="54" width="112" height="46" rx="8"/><text class="lbl" x="84" y="83">sleeping</text><rect class="st" x="160" y="126" width="112" height="46" rx="8"/><text class="lbl" x="216" y="155">slumber</text><path class="st o" d="M138 102l24 22M162 102l-24 22"/></svg></div>
+      <div>
+        <h2><span class="n">4 </span>Later, you ask in different words</h2>
+        <p>You search for “things I saved about sleeping”. But you wrote “bed” and “slumber”. Word search looks for your exact phrase, so it comes back empty.</p>
+        
+        <p class="on-diagram">On the diagram: <b>You ask later</b> and <b>Match exact words</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="meaning answer" data-set="ok|sleep">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A circle around a question, with two notes inside and others far away"><circle class="st b" cx="130" cy="112" r="62"/><circle class="fb" cx="130" cy="112" r="7"/><circle class="fo" cx="142" cy="102" r="8"/><circle class="fo" cx="158" cy="134" r="8"/><circle class="st thin" cx="232" cy="60" r="8"/><circle class="st thin" cx="252" cy="150" r="8"/><circle class="st thin" cx="36" cy="46" r="8"/><text class="lbl" x="130" y="206">near = similar</text></svg></div>
+      <div>
+        <h2><span class="n">5 </span>So the bot compares meaning</h2>
+        <p>Your question gets its own spot on the map, and the bot returns the notes nearest to it. The sleep note comes first, then a note about naps. Word search still helps with rare words and names.</p>
+        
+        <p class="on-diagram">On the diagram: <b>Compare meaning</b> and <b>Notes back</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="question meaning answer" data-set="" data-knob="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A wide circle and a narrow circle around the same question"><circle class="st thin" cx="150" cy="110" r="84"/><circle class="st o" cx="150" cy="110" r="38"/><circle class="fb" cx="150" cy="110" r="6"/><circle class="fo" cx="166" cy="92" r="7"/><circle class="f" cx="92" cy="88" r="7"/><circle class="f" cx="202" cy="152" r="7"/><text class="lbl" x="150" y="222">loose or strict?</text></svg></div>
+      <div>
+        <h2><span class="n">6 </span>The catch: how close is close enough?</h2>
+        <p>In these test notes, ask about “python learning” and the bot’s loose setting lets a nap note in. Be stricter and it goes. Too strict, and the sleep question loses its nap note, which did belong.</p>
+        <div class="knob"><label for="cut">How close a note must be (the bot uses 0.15)</label>
+          <input type="range" id="cut" min="0" max="5" step="1" value="0"><div class="ticks" id="cut-ticks" aria-hidden="true"></div></div>
+        <div class="result" id="big" aria-live="polite"></div><p class="on-diagram" id="note"></p>
+        <p class="on-diagram">On the diagram: <b>Compare meaning</b> changes as you move the knob.</p>
+      </div>
+    </li>
+  </ol>
+  <footer class="end"><span>Every result comes from the bot’s real code, run on the project’s 10 test notes. The notes’ numbers are hand-made and the AI’s answers are scripted, so this shows how the search works, not how clever the AI is.</span><a href="technical.html">Every setting, formula and line of code</a></footer>
+</main>
+</div>
+<script src="diagram.js?v=1"></script>
+<script>
+"use strict";
+let DATA = null, current = 0, cut = 0.15;
+// the real diagram, taken from the technical page so the two never drift apart
+Promise.all([fetch("technical.html?v=1").then((r) => r.text()), fetch("data.json?v=1").then((r) => r.json())]).then(([html, data]) => {
+  DATA = data; cut = data.cut;
+  const fig = new DOMParser().parseFromString(html, "text/html").querySelector("figure.sheet");
+  sel("#stage").insertBefore(fig, sel("#st-foot"));
+  put("#msg", `“${DATA.notes.sleep.text}”`);
+  sel("#cut-ticks").innerHTML = DATA.cuts.map((c) => `<span>${c.toFixed(2)}</span>`).join("");
+  sel("#cut").addEventListener("input", (e) => { cut = DATA.cuts[+e.target.value]; activate(document.querySelectorAll(".frame")[5]); });
+  const frames = [...document.querySelectorAll(".frame")];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) activate(e.target); }), { rootMargin: "-55% 0px -40% 0px" });
+  frames.forEach((f) => io.observe(f));
+  window.matchMedia("(max-width: 900px)").addEventListener("change", () => zoom(frames[current]));
+  activate(frames[0]);
+}).catch((e) => { console.error(e); put("#st-now", "Could not load the diagram. Serve this folder over http (for example: python3 serve.py)."); });
+
+const run = (f, q, c = DATA.cut) => DATA.runs[runKey(f, q, c)];
+const total = (f) => { const t = DATA.totals[`${f}|${DATA.cut.toFixed(2)}`]; return `${t.right} of ${t.of}`; };
+const place = (keys, k) => (keys.includes(k) ? (keys[0] === k ? "found first" : "found") : "missed");
+const inIt = (q) => (run("ok", q, cut).found.includes("nap") ? "yes" : "no");
+const NOW = [
+  () => ["One short message, in your own words.", [[DATA.notes.sleep.text.length, "characters in this note"], [DATA.max_text.toLocaleString("en-US"), "characters is the most it takes"], ["3", "ways to send: DM, @mention, !note"]]],
+  () => ["A label for you to read, and numbers for the bot to compare.", [[DATA.captures.ok.tags.map((t) => "#" + t).join(" "), "tags on this note"], [DATA.max_tags, "tags at most"], ["2", "separate AI calls per note"]]],
+  () => ["The note lost its numbers, so the first search can't see it. The second can.", [[place(run("embed_down", "sleep").found, "sleep"), "first search"], [place(run("embed_down", "sleep").again, "sleep"), "same search again"], ["3", "notes repaired per search, at most"]]],
+  () => ["Same idea, different words: no exact match.", [[run("ok", "sleep").words.length, "notes contain that phrase"], [total("query_down"), "test questions right with words alone"], [Object.keys(DATA.notes).length, "notes in the test notebook"]]],
+  () => ["The nearest notes win, even with no words in common.", [[run("ok", "sleep").scores.sleep.toFixed(2), "closeness of the sleep note (1 is a perfect match)"], [run("ok", "sleep").scores.nap.toFixed(2), "closeness of the nap note"], [total("ok"), "test questions right with both searches"]]],
+  () => [`Keep notes that score above ${cut.toFixed(2)}.`, [[run("ok", "prog", cut).found.length, "notes back for “python learning”"], [inIt("prog"), "nap note in the Python answer"], [inIt("sleep"), "nap note in the sleep answer"]]],
+];
+function caption() {
+  const [now, tiles] = NOW[current]();
+  put("#st-title", document.querySelectorAll(".frame h2")[current].lastChild.textContent);
+  put("#st-now", now);
+  sel("#st-tiles").innerHTML = tiles.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  put("#st-step", `Frame ${current + 1} of 6`);
+  sel("#st-dots").innerHTML = NOW.map((_, i) => `<i class="${i < current ? "done" : i === current ? "now" : ""}"></i>`).join("");
+}
+// phones: the pinned strip is too small to read whole, so zoom to the lit parts
+function zoom(f) {
+  const svg = sel("#diagram");
+  if (!window.matchMedia("(max-width: 900px)").matches) return svg.setAttribute("viewBox", "0 0 1200 470");
+  const o = svg.getBoundingClientRect(), k = svg.viewBox.baseVal.width / o.width, vb = svg.viewBox.baseVal;
+  const bs = [...document.querySelectorAll(".sheet .part.lit > rect")].map((r) => r.getBoundingClientRect());
+  const x0 = Math.min(...bs.map((b) => b.left)), x1 = Math.max(...bs.map((b) => b.right)), y0 = Math.min(...bs.map((b) => b.top)), y1 = Math.max(...bs.map((b) => b.bottom));
+  const w = Math.min(1200, Math.max((x1 - x0) * k + 60, ((y1 - y0) * k + 50) * 1200 / 470)), h = w * 470 / 1200;
+  const cx = ((x0 + x1) / 2 - o.left) * k + vb.x, cy = ((y0 + y1) / 2 - o.top) * k + vb.y;
+  const at = (c, size, max) => Math.max(0, Math.min(max - size, c - size / 2));
+  svg.setAttribute("viewBox", `${at(cx, w, 1200)} ${at(cy, h, 470)} ${w} ${h}`);
+}
+function activate(f) {
+  const frames = [...document.querySelectorAll(".frame")];
+  current = frames.indexOf(f);
+  frames.forEach((x) => x.classList.toggle("on", x === f));
+  document.body.classList.add("dimmed");
+  document.body.classList.toggle("loop-on", f.dataset.loop === "on");
+  document.querySelectorAll(".sheet .part").forEach((p) => p.classList.toggle("lit", f.dataset.lit.split(" ").includes(p.dataset.part)));
+  const [fail, q] = f.dataset.set ? f.dataset.set.split("|") : ["ok", "prog"];
+  const r = paintDiagram(DATA, { fail, q, cut: f.dataset.knob ? cut : DATA.cut });
+  if (f.dataset.knob) {
+    sel("#cut").setAttribute("aria-valuetext", cut.toFixed(2));
+    put("#big", plural(r.found.length, "note"));
+    put("#note", `“python learning” returns: ${r.found.map((k) => DATA.notes[k].title).join(", ")}.`);
+  }
+  zoom(f); caption();
+}
+</script>
+</body>
+</html>

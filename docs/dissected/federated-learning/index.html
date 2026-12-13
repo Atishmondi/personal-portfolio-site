@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federated Learning, Dissected</title>
+<meta name="description" content="An interactive blueprint of one federated-learning round with differential privacy, on the UNSW-NB15 intrusion-detection dataset.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body><a href="../../federated-learning.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<a class="skip" href="#text-version">Skip to the text version</a>
+
+<header>
+  <div class="modebar"><a class="eli5-link" href="storyboard.html">Explain it in 6 pictures</a><a id="mode" href="storyboard.html">Show the simple version</a></div>
+  <p class="eyebrow tech">Federated Learning, Dissected · fl-privacy-ids</p>
+</header>
+
+<main>
+  <div class="hero-grid">
+  <div class="hero-ctl">
+  <h1>Watch privacy cost accuracy, on real data</h1>
+  <p class="lede plain">20 companies train one hacker detector together, without sharing their data. Privacy adds blur. Blur costs accuracy. Slide the knob and see how much.</p>
+  <p class="lede tech">Twenty simulated network sites train one intrusion detector together on the UNSW-NB15 dataset, without ever sharing their raw traffic. Below is one training round, drawn to spec. Turn the privacy knob down (smaller ε) and the system adds more noise; the numbers show what that costs. Hover or tap any box for its spec; click it for the formula and the exact line of code.</p>
+  <form class="controls" aria-label="Experiment settings" onsubmit="return false">
+    <fieldset>
+      <legend>Strategy <span class="hint plain">how the shared model is combined</span></legend>
+      <div class="seg" id="algo"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Privacy <span class="hint tech">ε per round, smaller = more private</span><span class="hint plain">left = off, right = maximum privacy</span></legend>
+      <input type="range" id="eps" min="0" max="4" step="1" value="0" aria-describedby="eps-ticks">
+      <div class="ticks" id="eps-ticks" aria-hidden="true"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Data skew <span class="hint tech">Dirichlet α, smaller = more lopsided</span><span class="hint plain">how different the companies' data is</span></legend>
+      <div class="seg" id="alpha"></div>
+    </fieldset>
+  </form>
+  <div class="try" aria-label="Quick examples" role="group">
+    <span>Try:</span>
+    <button type="button" data-try="FedAvg|inf|iid|global">Baseline, no privacy</button>
+    <button type="button" data-try="FedAvg|1|iid|noise">Strong privacy (ε = 1)</button>
+    <button type="button" data-try="FedProx|inf|0.3|clients">Lopsided data (α = 0.3)</button>
+    <button type="button" data-try="FedNova|inf|iid|aggregate">How FedNova aggregates</button>
+  </div>
+  <p class="note" id="combo-note" role="status"></p>
+  </div>
+  </div>
+
+
+  <figure class="sheet">
+    <svg id="diagram" viewBox="0 0 1200 470" role="group" aria-labelledby="dg-title">
+      <title id="dg-title">Diagram of one federated-learning round. Each box is a button that opens its details.</title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0V10" stroke="currentColor" stroke-width="1.5"/></marker>
+      </defs>
+
+      <!-- dimension lines -->
+      <g class="dim">
+        <line x1="405" y1="74" x2="805" y2="74" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="605" y="66">5 LOCAL EPOCHS · BATCH 32 · 10 CLIENTS IN PARALLEL</text>
+        <line x1="30" y1="300" x2="160" y2="300" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="95" y="318">2 LABELS</text>
+      </g>
+
+      <!-- flow arrows -->
+      <g class="flow">
+        <path d="M160 225H193" marker-end="url(#arr)"/>
+        <path d="M375 220H418" marker-end="url(#arr)"/>
+        <path d="M545 220H558" marker-end="url(#arr)"/>
+        <path d="M670 220H683" marker-end="url(#arr)"/>
+        <path d="M790 220H848" marker-end="url(#arr)"/>
+        <path d="M1000 220H1038" marker-end="url(#arr)"/>
+        <path class="loop" d="M1107 275V410H285V337" marker-end="url(#arr)"/>
+      </g>
+      <text class="pf loop-p" x="700" y="430">repeat 150 times</text><text class="ann" x="700" y="430">REPEAT × 150 ROUNDS: NEW GLOBAL WEIGHTS GO BACK TO THE CLIENTS</text>
+
+      <!-- DP-SGD enclosure -->
+      <rect class="encl" x="405" y="100" width="400" height="250"/>
+      <text class="ann left" x="415" y="118">ON EACH CLIENT, EVERY OPTIMIZER STEP</text>
+      <text class="pf left" id="dp-plain" x="415" y="338"></text><text class="ann left" id="dp-note" x="415" y="338">OPACUS DP-SGD: CLIP + NOISE</text>
+
+      <g class="part" data-part="data" transform="translate(30 170)">
+        <rect width="130" height="110"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">1</text>
+        <text class="t" x="65" y="30">UNSW-NB15</text>
+        <text class="s" x="65" y="52">42 features</text>
+        <text class="s" x="65" y="70">normal / attack</text>
+        <text class="s" x="65" y="92">train + test CSV</text><g class="ico"><ellipse cx="65" cy="22" rx="16" ry="5"/><path d="M49 22v20c0 3 7 5 16 5s16-2 16-5V22M49 32c0 3 7 5 16 5s16-2 16-5"/></g><text class="pn" x="65" y="72">Traffic logs</text><text class="pf" x="65" y="92">safe or attack?</text>
+      </g>
+
+      <g class="part" data-part="clients" transform="translate(195 110)">
+        <rect width="180" height="225"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">2</text>
+        <text class="t" x="90" y="24">20 CLIENTS</text>
+        <text class="s" x="90" y="42">10 sampled per round</text>
+        <g id="cells" transform="translate(12 54)"></g>
+        <text class="s" id="skew-label" x="90" y="214">split: even (IID)</text><text class="pn" x="90" y="24">20 companies</text><text class="pf" x="90" y="42">10 join each round</text><text class="pf" id="skew-plain" x="90" y="214"></text>
+      </g>
+
+      <g class="part" data-part="local" transform="translate(420 150)">
+        <rect width="125" height="140"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">3</text>
+        <text class="t" x="62" y="26">LOCAL</text>
+        <text class="t" x="62" y="44">TRAINING</text>
+        <text class="s" id="local-opt" x="62" y="70">Adam, lr 5e-4</text>
+        <text class="s" x="62" y="88">MLP 42→…→2</text>
+        <text class="s hl" id="local-loss" x="62" y="114">loss = CE</text><g class="ico"><rect x="46" y="22" width="32" height="22" rx="2"/><path d="M40 50h44"/></g><text class="pn" x="62" y="80">Learn at home</text><text class="pf" x="62" y="100">5 practice passes</text>
+      </g>
+
+      <g class="part dp" data-part="clip" transform="translate(560 150)">
+        <rect width="110" height="140"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">4</text>
+        <text class="t" x="55" y="26">CLIP</text>
+        <text class="s" x="55" y="56">‖g‖ ≤ 1.0</text>
+        <text class="s" x="55" y="76">per example</text><g class="ico"><path d="M40 46V30M50 46V22M60 46V34M70 46V26"/><path class="acc" d="M34 28h42"/></g><text class="pn" x="55" y="80">Cap records</text><text class="pf" x="55" y="100">no one counts big</text>
+        <text class="s off-label" x="55" y="114">OFF</text>
+      </g>
+
+      <g class="part dp" data-part="noise" transform="translate(685 150)">
+        <rect width="105" height="140"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">5</text>
+        <text class="t" x="52" y="26">NOISE</text>
+        <text class="s hl" id="noise-eps" x="52" y="56">ε = none</text>
+        <text class="s" x="52" y="76">δ = 1e-5</text><g class="ico"><circle cx="52" cy="34" r="6" class="solid"/><circle cx="38" cy="26" r="1.6" class="solid"/><circle cx="66" cy="24" r="1.4" class="solid"/><circle cx="68" cy="44" r="1.8" class="solid"/><circle cx="36" cy="44" r="1.4" class="solid"/></g><text class="pn" x="52" y="80">Add blur</text><text class="pf" id="noise-plain" x="52" y="100"></text>
+        <text class="s off-label" x="52" y="114">OFF</text>
+      </g>
+
+      <g class="part" data-part="comm" transform="translate(800 30)">
+        <path class="leader" d="M20 190V20H60"/>
+        <rect class="tag" x="60" y="6" width="160" height="28"/>
+        <text class="s" x="140" y="25">≈15 MB / round ↑↓</text><text class="pf" x="140" y="25">only the model travels</text>
+      </g>
+
+      <g class="part" data-part="aggregate" transform="translate(850 140)">
+        <rect width="150" height="160"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">6</text>
+        <text class="t" x="75" y="26">SERVER</text>
+        <text class="big" id="agg-name" x="75" y="62">FedAvg</text>
+        <text class="s hl" id="agg-f1" x="75" y="96">w = Σ (nᵢ/N)·wᵢ</text>
+        <text class="s" id="agg-f2" x="75" y="116"></text>
+        <text class="s" x="75" y="144">10 updates in</text><text class="pn" x="75" y="24">Combine</text><text class="pf" id="agg-plain" x="75" y="98"></text><text class="pf" x="75" y="140">10 updates in</text>
+      </g>
+
+      <g class="part" data-part="global" transform="translate(1040 165)">
+        <rect width="135" height="110"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">7</text>
+        <text class="t" x="67" y="24">GLOBAL MODEL</text>
+        <text class="big" id="global-acc" x="67" y="62">—</text>
+        <text class="s" id="global-sub" x="67" y="88">avg accuracy</text><text class="pn" x="67" y="24">Shared model</text><text class="pf" id="global-plain" x="67" y="88"></text>
+      </g>
+
+      <!-- title block -->
+      <g class="titleblock" transform="translate(905 440)">
+        <rect width="285" height="26"/>
+        <text x="10" y="17">FL-PRIVACY-IDS · ONE ROUND · SHEET 1/1</text>
+      </g>
+    </svg>
+    <figcaption class="plain">Read left to right: data stays with each company, only the learned model travels, and the server combines them. Tap any box to learn what it does.</figcaption>
+    <figcaption class="tech">Clip and noise sit inside local training: Opacus applies them to every example's gradient before each optimizer step. They are off when privacy is "none".</figcaption>
+  </figure>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <div class="panels">
+    <section class="readout" aria-labelledby="ro-h">
+      <h2 id="ro-h">Result</h2>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <div class="stats">
+        <div><span class="k">Avg accuracy</span><span class="v" id="r-acc">—</span></div>
+        <div><span class="k">Cost vs no privacy</span><span class="v" id="r-delta">—</span></div>
+        <div><span class="k">Avg F1</span><span class="v" id="r-f1">—</span></div>
+        <div><span class="k">Range, rounds 105–150</span><span class="v" id="r-round">—</span></div>
+      </div>
+      <svg id="chart" viewBox="0 0 440 210" role="img" aria-labelledby="chart-t"><title id="chart-t">Test accuracy by round</title></svg>
+      <p class="fine" id="ceiling"></p>
+    </section>
+
+    <section class="detail" id="detail" aria-labelledby="d-title" tabindex="-1">
+      <p class="eyebrow" id="d-no"></p>
+      <h2 id="d-title"></h2>
+      <p id="d-spec"></p>
+      <h3 class="tech">Formula</h3>
+      <pre class="tech" id="d-formula"></pre>
+      <h3 class="tech">Implemented in</h3>
+      <p class="plain fine">Want the maths and the exact code? Use "Show the technical version" at the top.</p>
+      <ul class="tech" id="d-refs"></ul>
+    </section>
+  </div>
+
+  <section id="text-version" class="textver" aria-labelledby="tv-h">
+    <h2 id="tv-h">Text version</h2>
+    <p>The same content as the diagram, as a list, for the settings chosen above.</p>
+    <ol id="tv-steps"></ol>
+    <h3>All runs</h3>
+    <div class="tablewrap"><table id="tv-table"><caption>Test accuracy and F1 for every setting, averaged over the last 10 checkpoints (rounds 105 to 150). Privacy runs used evenly split data; skew runs used no privacy.</caption></table></div>
+  </section>
+</main>
+
+<footer>
+  <p>Numbers come from <code>data.json</code>, built by <code>build_data.py</code> from the project's <code>results/</code> folder. Scores average the last 10 checkpoints, one training run per setting, so gaps of up to about 2 points may be chance. With privacy on, FedProx trains the same way as FedAvg, because its extra term never reaches the private gradients. Switching privacy on costs roughly 0.4 to 2.5 points; going from ε = 10 to 0.1 shows no steady extra cost. ε is the budget for one round, not the whole training. The no-privacy baseline used the AdamW optimizer, the privacy runs Adam; FedNova used SGD throughout. Code links point to commit <span id="commit"></span>.</p>
+</footer>
+<noscript><p class="note">This page needs JavaScript for the interactive diagram.</p></noscript>
+<script src="app.js?v=9"></script>
+</body>
+</html>

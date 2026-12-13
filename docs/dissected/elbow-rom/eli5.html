@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elbow ROM, Dissected · simple</title>
+<meta name="description" content="Elbow ROM explained in five pictures.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+.cards { list-style: none; padding: 0; margin: 24px 0 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.cards li { background: var(--card); border: 1px solid var(--faint); border-radius: 18px; padding: 22px; }
+.cards svg { width: 100%; height: auto; display: block; margin-bottom: 14px; }
+.cards h2 .n { color: var(--accent); margin-right: 8px; }
+.cards p { margin: 0; font-size: 18px; }
+.st { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.o { stroke: var(--accent); } .g { stroke: var(--green); } .b { stroke: var(--blue); }
+.dot { fill: var(--accent); } .t { fill: var(--green); font: 400 54px "Fraunces", Georgia, serif; text-anchor: middle; }
+.l { fill: var(--dim); font: 18px -apple-system, sans-serif; text-anchor: middle; }
+</style>
+</head>
+<body><a href="../../elbow-rom.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <header class="top"><span>Elbow ROM, Dissected · simple</span>
+    <nav><a href="index.html">Storyboard</a><a href="technical.html">Technical</a><a href="eli5.html" aria-current="page">Simple</a></nav></header>
+  <h1>How far did the elbow bend? A computer watches and tells you.</h1>
+  <ol class="cards">
+    <li><svg viewBox="0 0 300 170" aria-hidden="true"><rect class="st" x="30" y="40" width="170" height="110" rx="14"/><path class="st" d="M200 75 L265 50 V140 L200 115"/><circle class="st o" cx="115" cy="95" r="26"/></svg>
+      <h2><span class="n">1</span>Film the arm</h2><p>Any video of someone bending their elbow.</p></li>
+    <li><svg viewBox="0 0 300 170" aria-hidden="true"><path class="st" d="M70 30 L150 100 L90 150"/><circle class="dot" cx="70" cy="30" r="11"/><circle class="dot" cx="150" cy="100" r="11"/><circle class="dot" cx="90" cy="150" r="11"/><text class="l" x="225" y="38">shoulder</text><text class="l" x="225" y="105">elbow</text><text class="l" x="225" y="158">wrist</text></svg>
+      <h2><span class="n">2</span>Find three dots</h2><p>The computer puts a dot on the shoulder, elbow and wrist.</p></li>
+    <li><svg viewBox="0 0 300 170" aria-hidden="true"><path class="st" d="M50 30 L110 100 L60 150"/><line class="st b" x1="150" y1="20" x2="150" y2="160" stroke-dasharray="6 12"/><path class="st" d="M250 30 L190 100 L240 150"/><path class="st g" d="M125 25 l10 10 l20 -22"/></svg>
+      <h2><span class="n">3</span>Check twice</h2><p>It looks again at a mirror picture. If the two looks don't match, it skips that moment.</p></li>
+    <li><svg viewBox="0 0 300 170" aria-hidden="true"><path class="st" d="M60 30 L150 120 L250 90"/><path class="st o" d="M118 88 A45 45 0 0 0 193 107"/><text class="l" x="150" y="160">the bend</text></svg>
+      <h2><span class="n">4</span>Measure the bend</h2><p>The gap between the two lines at the elbow is the angle.</p></li>
+    <li><svg viewBox="0 0 300 170" aria-hidden="true"><text class="t" x="150" y="95" id="rom">—</text><text class="l" x="150" y="140">smallest bend → biggest bend</text></svg>
+      <h2><span class="n">5</span>How far it moved</h2><p>Biggest bend minus smallest bend. In the sample video, the near elbow moved this much.</p></li>
+  </ol>
+  <p class="note">Real number from the sample run on <code>hello.mp4</code>. One short clip; not a medical measurement. <a href="index.html">See it step by step →</a></p>
+</div>
+<script src="app.js?v=1"></script>
+<script>loadData().then(D => document.getElementById("rom").textContent = Math.round(D.arms.left.observed_rom_deg) + "°");</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elbow ROM, Dissected · technical</title>
+<meta name="description" content="Every step of the Elbow ROM pipeline with its formula, settings and pinned code lines, plus the real sample-run results.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+.grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px; align-items: start; margin-bottom: 28px; }
+#detail h2 .n { color: var(--accent); margin-right: 8px; }
+#detail .f { font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: var(--white); background: #0f0e0d; border-radius: 8px; padding: 10px 12px; margin: 10px 0; overflow-x: auto; }
+#detail ul, .steps ul { padding-left: 18px; margin: 8px 0 0; font-size: 14px; }
+section { margin: 36px 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.steps { columns: 2; column-gap: 32px; } .steps li { break-inside: avoid; margin-bottom: 14px; }
+.steps b { color: var(--white); }
+.head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+@media (max-width: 900px) { .grid, .two { grid-template-columns: 1fr; } .steps { columns: 1; } .table-wrap { overflow-x: auto; } }
+</style>
+</head>
+<body><a href="../../elbow-rom.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <header class="top"><span>Elbow ROM, Dissected · technical</span>
+    <nav><a href="index.html">Storyboard</a><a href="technical.html" aria-current="page">Technical</a><a href="eli5.html">Simple</a></nav></header>
+  <h1>Elbow ROM, every step and every number.</h1>
+  <p class="sub">Click or tab to a step for its formula, settings and the exact code lines (pinned to <a href="https://github.com/Atishmondi/ROM/tree/6f6ca4c">ROM @ 6f6ca4c</a>). Results are from the real run on <code>inputs/hello.mp4</code>.</p>
+
+  <div class="grid">
+    <figure class="sheet" id="dia"></figure>
+    <aside class="card" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section>
+    <div class="head"><h2>Flexion over the clip</h2>
+      <div class="seg" role="group" aria-label="Arm"><button aria-pressed="true" data-side="left">Left (near) arm</button><button aria-pressed="false" data-side="right">Right arm</button></div></div>
+    <div class="card chart" id="chart"></div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>raw per-frame flexion</span><span><i style="background:var(--green)"></i>5-frame median (used for the range)</span><span><i style="background:var(--white);width:8px;height:8px;border-radius:4px"></i>hand-marked reference (left arm only)</span><span>breaks = rejected frames</span></div>
+  </section>
+
+  <section class="two">
+    <div><h2>Per-arm result</h2><div class="table-wrap"><table id="arms"></table></div>
+      <p class="note">Observed range = max − min of smoothed valid flexion. It describes what the clip captured, not the person's full range. 2D pixel angle, so depth foreshortening is not corrected.</p></div>
+    <div><h2>Check against hand marks</h2><div class="table-wrap"><table id="val"></table></div>
+      <p class="note" id="val-note"></p></div>
+  </section>
+
+  <section>
+    <h2>Text version of the pipeline</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+  <footer class="top"><span>Source: <code>outputs/hello_rom_yolo.{json,csv}</code>, <code>outputs/hello_rom_yolo_validation.json</code>, <a href="https://github.com/Atishmondi/ROM/blob/6f6ca4c/validation/RESULTS.md">validation/RESULTS.md</a></span></footer>
+</div>
+<script src="app.js?v=1"></script>
+<script>
+const dia = document.getElementById("dia"), detail = document.getElementById("detail");
+const refList = p => `<ul>${p.refs.map(r => `<li><a href="${r.url}">${r.file}:${r.a}${r.b !== r.a ? "–" + r.b : ""}</a> — ${r.what}</li>`).join("")}</ul>`;
+function open(id) {
+  const p = ALL.find(q => q.id === id) || ALL[0];
+  light(dia, [p.id]);
+  detail.innerHTML = `<h2><span class="n">${p.no}</span>${p.title}</h2><p>${p.spec}</p>${p.formula ? `<div class="f">${p.formula}</div>` : ""}${refList(p)}`;
+  history.replaceState(null, "", "#" + p.id);
+}
+diagram(dia, { onPick: open });
+open(location.hash.slice(1));
+document.getElementById("steps").innerHTML = ALL.map(p => `<li><b>${p.title}</b> — ${p.spec}${p.formula ? ` <code>${p.formula}</code>` : ""}${refList(p)}</li>`).join("");
+
+loadData().then(D => {
+  let side = "left";
+  const draw = () => chart(document.getElementById("chart"), D, side);
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { side = b.dataset.side;
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }));
+  draw();
+  const A = D.arms, row = (k, f) => `<tr><th>${k}</th><td class="n">${f(A.left)}</td><td class="n">${f(A.right)}</td></tr>`;
+  const why = (a, k) => a.reasons[k] || 0;
+  document.getElementById("arms").innerHTML = `<tr><th></th><th>Left</th><th>Right</th></tr>` +
+    row("Observed range", a => `<b class="green">${deg(a.observed_rom_deg)}</b>`) + row("Min → max flexion", a => `${deg(a.min_flexion_deg)} → ${deg(a.max_flexion_deg)}`) +
+    row("5th–95th pct", a => `${deg(a.p05_flexion_deg)} – ${deg(a.p95_flexion_deg)}`) + row("Frames measured", a => `${a.valid_frames}/${D.frames} (${a.coverage_percent.toFixed(1)}%)`) +
+    row("Rejected: two people", a => why(a, "multiple_people")) + row("Rejected: flip > 25°", a => why(a, "model_disagreement")) + row("Rejected: score < 0.6", a => why(a, "low_confidence")) +
+    row("Status", a => a.status);
+  const V = D.validation, e = v => v == null ? `<span class="note">withheld</span>` : v.toFixed(2) + "°";
+  document.getElementById("val").innerHTML = `<tr><th>Frame</th><th>Set</th><th>Hand mark</th><th>Model</th><th>Error</th><th>Old model</th></tr>` +
+    V.frames.slice().sort((a, b) => a.frame - b.frame).map(f => `<tr><td class="n">${f.frame} (${f.time_s}s)</td><td>${f.split === "development" ? "dev" : "check"}</td><td class="n">${f.reference_deg.toFixed(1)}°</td><td class="n">${f.prediction_deg == null ? "—" : f.prediction_deg.toFixed(1) + "°"}</td><td class="n">${e(f.absolute_error_deg)}</td><td class="n">${f.baseline_deg == null ? "—" : f.baseline_deg.toFixed(1) + "°"}</td></tr>`).join("") +
+    `<tr><th colspan="4">Mean abs. error, ${V.current.count} paired frames</th><td class="n green">${V.current.mae_deg.toFixed(2)}°</td><td class="n orange">${V.baseline.mae_deg.toFixed(2)}°</td></tr>`;
+  document.getElementById("val-note").textContent = `Left arm only. Hand marks are approximate (≈10–20 px at 1280×720), from the same clip, and are not clinical ground truth. Frame 26 was withheld (competing pose candidates) and is not counted. Max error ${V.current.max_error_deg.toFixed(2)}° vs ${V.baseline.max_error_deg.toFixed(2)}° for the previous model.`;
+}).catch(() => detail.textContent = "Could not load data.json. Serve this folder over http: python3 serve.py");
+</script>
+</body>
+</html>

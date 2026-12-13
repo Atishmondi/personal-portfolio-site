@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elbow ROM, Dissected</title>
+<meta name="description" content="Six frames that walk through how Elbow ROM turns a video into an elbow range of motion, on the real pipeline and the real sample run.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+<style>
+.board { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 36px; align-items: start; }
+.stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.st-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid var(--faint); }
+.st-tiles div { padding: 12px 14px 0 0; } .st-tiles div + div { border-left: 1px solid var(--faint); padding-left: 14px; }
+.st-tiles b { display: block; font: 380 clamp(22px, 2.4vw, 34px)/1.1 "Fraunces", Georgia, serif; color: var(--green); }
+.st-tiles span { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); line-height: 1.35; }
+.st-now { margin: 10px 0 0; font: 400 18px/1.35 "Fraunces", Georgia, serif; color: var(--white); min-height: 48px; }
+.frames { list-style: none; margin: 0; padding: 0; }
+.frame { min-height: 78vh; display: grid; gap: 16px; align-content: center; padding: 32px 0; border-top: 1px solid var(--faint); opacity: .35; transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.frame.on { opacity: 1; }
+.frame.try { min-height: 100vh; }
+.frame h2 .n { color: var(--accent); margin-right: 8px; }
+.frame p { margin: 0 0 8px; max-width: 56ch; font-size: 17px; }
+.on-diagram { color: var(--dim); font-size: 14px; } .on-diagram b { color: var(--accent); font-weight: 600; }
+.pic { max-width: 240px; background: var(--card); border: 1px solid var(--faint); border-radius: 14px; padding: 14px; }
+.pic svg { width: 100%; height: auto; display: block; }
+.pic .st { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pic .o { stroke: var(--accent); } .pic .b { stroke: var(--blue); } .pic .g { stroke: var(--green); }
+.pic .dot { fill: var(--ink); } .pic .lbl { fill: var(--dim); font: 13px -apple-system, sans-serif; text-anchor: middle; }
+.big { font: 380 44px/1.1 "Fraunces", Georgia, serif; color: var(--green); margin: 6px 0 0; }
+.reasons { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; font-size: 14px; max-width: 420px; align-items: center; }
+.reasons i { display: block; height: 8px; border-radius: 4px; background: var(--accent); }
+.reasons i.ok { background: var(--green); }
+.try .row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 10px 0; }
+.try .read { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 22px; font-size: 14px; color: var(--dim); }
+.try .read b { display: block; font: 380 26px/1.2 "Fraunces", Georgia, serif; color: var(--white); }
+.pic .thin { stroke-width: 1.5; opacity: .45; }
+.stage-chart { margin-top: 4px; } .stage-chart .note { margin: 0 0 4px; }
+.mob-only { display: none; }
+.end { margin: 40px 0 72px; padding-top: 20px; border-top: 1px solid var(--faint); display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 15px; color: var(--dim); }
+@media (max-width: 900px) {
+  .board { display: flex; flex-direction: column; gap: 0; }
+  .stage { order: -1; }
+  .st-tiles div { padding-top: 6px; }
+  .stage { height: auto; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; }
+  .st-now, .st-tiles span, .stage-chart { display: none; }
+  .mob-only { display: block; } .st-tiles b { font-size: 18px; }
+  .frame { min-height: 70vh; } .frame.try { min-height: 0; }
+}
+</style>
+</head>
+<body><a href="../../elbow-rom.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <header class="top"><span>Elbow ROM, Dissected · storyboard</span>
+    <nav><a href="index.html" aria-current="page">Storyboard</a><a href="technical.html">Technical</a><a href="eli5.html">Simple</a></nav></header>
+  <h1>How a video of an arm becomes one number: how far the elbow moved.</h1>
+  <p class="sub">Scroll through six steps of the <a href="https://github.com/Atishmondi/ROM">Elbow ROM</a> pipeline. The diagram is the real one; every number comes from the sample run on <code>hello.mp4</code>.</p>
+
+  <div class="board">
+    <main>
+      <ol class="frames">
+        <li class="frame" data-lit="video" data-now="A video is a stack of still pictures.">
+          <div class="pic"><svg viewBox="0 0 200 110" aria-hidden="true"><rect class="st" x="10" y="20" width="56" height="70" rx="6"/><rect class="st" x="72" y="20" width="56" height="70" rx="6"/><rect class="st o" x="134" y="20" width="56" height="70" rx="6"/><text class="lbl" x="100" y="108">226 frames · 25 per second</text></svg></div>
+          <div><h2><span class="n">1</span>A video is just pictures</h2>
+          <p>The app reads the clip one frame at a time. The sample is 9 seconds long: <b id="f-frames">226</b> still pictures.</p>
+          <p class="on-diagram">On the diagram: <b>1 · Video frame</b></p></div>
+        </li>
+        <li class="frame" data-lit="pose" data-now="Find shoulder, elbow and wrist — twice.">
+          <div class="pic"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="st" d="M30 25 L55 60 L35 90"/><circle class="dot" cx="30" cy="25" r="5"/><circle class="dot" cx="55" cy="60" r="5"/><circle class="dot" cx="35" cy="90" r="5"/><line class="st b" x1="100" y1="15" x2="100" y2="95" stroke-dasharray="4 6"/><path class="st o" d="M170 25 L145 60 L165 90"/><text class="lbl" x="45" y="108">as is</text><text class="lbl" x="155" y="108">mirrored</text></svg></div>
+          <div><h2><span class="n">2</span>Find the arm, twice</h2>
+          <p>A pose model (YOLO11m Pose) marks the shoulder, elbow and wrist. Then it looks again at a mirror image of the same frame.</p>
+          <p>Two independent looks let the app check itself in the next step.</p>
+          <p class="on-diagram">On the diagram: <b>2 · Pose model ×2</b></p></div>
+        </li>
+        <li class="frame" data-lit="agree gate" data-t="1.04" data-now="Throw away frames it can't trust. At 1.04 s two people are in view: skipped.">
+          <div class="pic"><svg viewBox="0 0 200 110" aria-hidden="true"><path class="st" d="M30 20 L70 60 L40 95"/><path class="st b" d="M30 20 L70 60 L105 40"/><path class="st o" d="M140 40 l40 40 m0 -40 l-40 40"/><text class="lbl" x="68" y="108">two looks, 40° apart</text></svg></div>
+          <div><h2><span class="n">3</span>Throw out what it can't trust</h2>
+          <p>A frame is skipped if the two looks disagree by more than <b>25°</b>, if a joint scores under <b>0.6</b>, or if a second person is in view. Right arm, this clip:</p>
+          <div class="reasons" id="reasons"></div>
+          <p class="on-diagram">On the diagram: <b>3 · Do they agree?</b> and <b>4 · Quality gate</b></p></div>
+        </li>
+        <li class="frame" data-lit="angle" data-t="3" data-now="Two lines from the elbow; measure the gap.">
+          <div class="pic"><svg viewBox="0 0 200 130" id="arm" aria-hidden="true"></svg></div>
+          <div><h2><span class="n">4</span>Measure the bend</h2>
+          <p>Draw a line from the elbow to the shoulder and one to the wrist. The angle between them is the <b>inside angle</b>. Flexion is <code>180° − inside</code>, so a straight arm is 0°.</p>
+          <label class="note" for="bend">Bend the arm</label><input id="bend" type="range" min="0" max="150" value="72">
+          <p class="mono" id="bend-out"></p>
+          <p class="on-diagram">On the diagram: <b>5 · Angle</b></p></div>
+        </li>
+        <li class="frame" data-lit="smooth" data-now="Even out jitter, but leave gaps as gaps. Blue is raw, green is smoothed.">
+          <div class="pic"><svg viewBox="0 0 200 110" aria-hidden="true"><circle class="dot" cx="25" cy="60" r="6"/><circle class="dot" cx="55" cy="35" r="6"/><circle class="dot" style="fill:var(--accent)" cx="85" cy="55" r="7"/><circle class="dot" cx="115" cy="80" r="6"/><circle class="dot" cx="145" cy="50" r="6"/><path class="st g thin" d="M10 55 H170"/><text class="lbl" x="85" y="105">5 values → keep the middle one</text></svg></div>
+          <div><h2><span class="n">5</span>Smooth it, don't fill gaps</h2>
+          <p>Each value becomes the median of itself and the 4 before it. After any skipped frame, the smoother starts over, so no number is invented across a gap.</p>
+          <p class="note mob-only">The green line in the chart is what the smoother keeps.</p>
+          <p class="on-diagram">On the diagram: <b>6 · Smoother</b></p></div>
+        </li>
+        <li class="frame" data-lit="summary" data-now="Biggest bend minus smallest bend.">
+          <div class="pic"><svg viewBox="0 0 200 120" aria-hidden="true"><path class="st thin" d="M40 100 L170 100"/><path class="st" d="M40 100 L150 40"/><path class="st g" d="M150 100 A110 110 0 0 0 135 52"/><circle class="dot" cx="40" cy="100" r="6"/><text class="lbl" x="120" y="116" id="pic6">min → max</text></svg></div>
+          <div><h2><span class="n">6</span>How far did it move?</h2>
+          <p>Observed range = largest smoothed flexion − smallest. Near (left) arm in this clip:</p>
+          <p class="big" id="rom-left">—</p>
+          <p class="note" id="rom-detail"></p>
+          <p>Against 7 hand-marked frames the new model was off by <b class="green" id="mae">—</b> on average; the previous model by <b class="orange" id="mae-old">—</b>.</p>
+          <p class="note">One short clip, approximate hand marks, not clinical ground truth. It shows what this clip captured, not the person's full range.</p>
+          <p class="on-diagram">On the diagram: <b>7 · Range + report</b></p></div>
+        </li>
+        <li class="frame try" data-lit="" data-now="Scrub through the real run.">
+          <div class="card"><h2>Try it</h2>
+          <p>Drag through the sample clip and see what the pipeline decided on each frame.</p>
+          <div class="row"><div class="seg" role="group" aria-label="Arm"><button aria-pressed="true" data-side="left">Left arm</button><button aria-pressed="false" data-side="right">Right arm</button></div></div>
+          <div class="chart mob-only" id="chart-try"></div>
+          <label class="note" for="scrub">Time</label><input id="scrub" type="range" min="0" max="225" value="75">
+          <div class="read" aria-live="polite"><div>raw<b id="t-raw">—</b></div><div>smoothed<b id="t-sm">—</b></div><div>status<b id="t-st">—</b></div></div>
+          </div>
+        </li>
+      </ol>
+    </main>
+    <div class="stage">
+      <figure class="sheet" id="dia" aria-describedby="now"></figure>
+      <p class="st-now" id="now"></p>
+      <div class="stage-chart"><p class="note" id="sc-title">Left elbow flexion, the whole 9 s clip (real run)</p><div class="chart" id="chart-stage"></div><div class="legend"><span><i style="background:var(--blue)"></i>raw per frame</span><span><i style="background:var(--green)"></i>smoothed</span><span><i style="background:var(--white);width:8px;height:8px;border-radius:4px"></i>hand-marked check</span></div></div>
+      <div class="st-tiles"><div><b id="tile-rom">—</b><span>left elbow, observed range</span></div><div><b id="tile-cov">—</b><span>left-arm frames measured</span></div><div><b id="tile-mae">—</b><span>mean gap to hand marks</span></div></div>
+    </div>
+  </div>
+  <footer class="end"><span>Code pinned to <a href="https://github.com/Atishmondi/ROM/tree/6f6ca4c">ROM @ 6f6ca4c</a>. Numbers from <code>outputs/hello_rom_yolo</code>.</span><a href="technical.html">Every formula and code line →</a></footer>
+</div>
+<script src="app.js?v=2"></script>
+<script>
+const dia = document.getElementById("dia");
+diagram(dia, { onPick: id => location.href = "technical.html#" + id });
+
+function arm(flex) { // shoulder fixed, upper arm fixed, forearm rotates
+  const S = [40, 30], E = [100, 95], r = Math.PI * (flex) / 180, ua = Math.atan2(S[1] - E[1], S[0] - E[0]);
+  const fa = ua + Math.PI - r, W = [E[0] + 70 * Math.cos(fa), E[1] + 70 * Math.sin(fa)];
+  const a1 = ua, a2 = fa, rr = 24, large = 0, sweep = 0;
+  return `<path class="st" d="M${S} L${E} L${W.map(v => v.toFixed(1))}"/><path class="st o" d="M${E[0] + rr * Math.cos(a1)} ${E[1] + rr * Math.sin(a1)} A${rr} ${rr} 0 ${large} ${sweep} ${E[0] + rr * Math.cos(a2)} ${E[1] + rr * Math.sin(a2)}"/>` +
+    [S, E, W].map(p => `<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join("");
+}
+const bend = document.getElementById("bend");
+const drawArm = () => { const f = +bend.value; document.getElementById("arm").innerHTML = arm(f); document.getElementById("bend-out").textContent = `inside ${180 - f}°  →  flexion ${f}°`; };
+bend.addEventListener("input", drawArm); drawArm();
+
+const frames = [...document.querySelectorAll(".frame")];
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+  frames.forEach(f => f.classList.toggle("on", f === e.target));
+  const ids = e.target.dataset.lit; light(dia, ids ? ids.split(" ") : null);
+  document.getElementById("now").textContent = e.target.dataset.now;
+  cur = e.target.classList.contains("try") ? "scrub" : (e.target.dataset.t ? +e.target.dataset.t : null); window.drawStage && drawStage(); }), { rootMargin: "-45% 0px -45% 0px" });
+let cur = null;
+frames.forEach(f => io.observe(f));
+
+loadData().then(D => {
+  const L = D.arms.left, Rt = D.arms.right;
+  document.getElementById("tile-rom").textContent = deg(L.observed_rom_deg);
+  document.getElementById("tile-cov").textContent = L.coverage_percent.toFixed(1) + "%";
+  document.getElementById("tile-mae").textContent = deg(D.validation.current.mae_deg);
+  document.getElementById("rom-left").textContent = deg(L.observed_rom_deg);
+  document.getElementById("pic6").textContent = `min ${deg(L.min_flexion_deg)} → max ${deg(L.max_flexion_deg)}`;
+  document.getElementById("rom-detail").textContent = `${deg(L.min_flexion_deg)} to ${deg(L.max_flexion_deg)} · ${L.valid_frames} of ${D.frames} frames measured. Right arm: ${deg(Rt.observed_rom_deg)}, ${Rt.coverage_percent.toFixed(1)}% of frames.`;
+  document.getElementById("mae").textContent = deg(D.validation.current.mae_deg);
+  document.getElementById("mae-old").textContent = deg(D.validation.baseline.mae_deg);
+  const names = { valid: "measured", multiple_people: "two people in view", model_disagreement: "looks disagreed > 25°", low_confidence: "score under 0.6" };
+  document.getElementById("reasons").innerHTML = Object.entries(Rt.reasons).map(([k, n]) =>
+    `<span>${names[k] || k}</span><i class="${k === "valid" ? "ok" : ""}" style="width:${(n / D.frames * 100).toFixed(0)}%"></i><span class="mono">${n}</span>`).join("");
+  let side = "left";
+  window.drawStage = () => { const t = cur === "scrub" ? D.arms[side].t[+scrub.value] : cur;
+    chart(document.getElementById("chart-stage"), D, cur === "scrub" ? side : "left", t);
+    document.getElementById("sc-title").textContent = `${cur === "scrub" && side === "right" ? "Right" : "Left"} elbow flexion, the whole 9 s clip (real run)`; };
+  const scrub = document.getElementById("scrub");
+  const st = { valid: "measured", multiple_people: "skipped: 2 people", model_disagreement: "skipped: disagree", low_confidence: "skipped: low score" };
+  const upd = () => { const i = +scrub.value, a = D.arms[side];
+    chart(document.getElementById("chart-try"), D, side, a.t[i]); drawStage();
+    document.getElementById("t-raw").textContent = deg(a.raw[i]);
+    document.getElementById("t-sm").textContent = deg(a.smooth[i]);
+    document.getElementById("t-st").textContent = st[a.status_by_frame[i]] || a.status_by_frame[i];
+    scrub.setAttribute("aria-valuetext", `${a.t[i]} seconds`); };
+  scrub.addEventListener("input", upd);
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { side = b.dataset.side;
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); }));
+  upd(); drawStage();
+}).catch(() => document.getElementById("now").textContent = "Could not load data.json. Serve this folder over http: python3 serve.py");
+</script>
+</body>
+</html>

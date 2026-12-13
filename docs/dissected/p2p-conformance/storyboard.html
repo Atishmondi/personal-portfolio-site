@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase-to-pay, the storyboard</title>
+<meta name="description" content="Six frames that walk through a purchase-to-pay conformance check, on the real diagram and real numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=6">
+<style>
+body { font-family: -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-size: 14px; color: var(--dim); }
+.top a { color: var(--blue); }
+h1 { font: 380 clamp(30px, 4vw, 48px)/1.06 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--white); margin: 28px 0 8px; max-width: 20ch; }
+.sub { color: var(--dim); margin: 0 0 24px; }
+
+/* board: frames left, pinned diagram right */
+.board { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 36px; align-items: start; }
+.board > main { grid-column: 1; grid-row: 1; }
+.board > .stage { grid-column: 2; grid-row: 1; }
+/* the pinned diagram */
+.stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.stage > div { width: 100%; }
+.stage .sheet { margin: 0; padding: 12px 16px; }
+body.simple .stage .sheet svg { min-width: 0; aspect-ratio: 1200 / 470; height: auto; }
+body.simple .stage .sheet { overflow: visible; }
+.stage figcaption.plain, .stage figcaption.tech { display: none; }
+.sheet .part, .sheet .flow, .sheet .encl, .sheet #dp-plain, .sheet .loop-p { transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.dimmed .sheet .part:not(.lit) { opacity: .18; }
+.dimmed .sheet .flow, .dimmed .sheet .encl, .dimmed .sheet #dp-plain, .dimmed .sheet .loop-p { opacity: .25; }
+.dimmed .sheet .part.lit > rect { stroke: var(--accent); stroke-width: 2.4; }
+.dimmed.loop-on .sheet .flow .loop, .dimmed.loop-on .sheet .loop-p { opacity: 1; stroke: var(--accent); }
+.dimmed.loop-on .sheet .flow { opacity: 1; }
+.sheet .part { cursor: default; }
+
+.navr { display: inline-flex; gap: 18px; align-items: center; }
+.st-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font: 600 11px -apple-system, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.st-dots { display: inline-flex; gap: 6px; }
+.st-dots i { width: 22px; height: 3px; border-radius: 2px; background: var(--faint); transition: background .4s; }
+.st-dots i.done { background: var(--dim); }
+.st-dots i.now { background: var(--accent); }
+.st-foot { margin-top: 14px; min-height: 76px; }
+.st-now { margin: 0 0 6px; font: 400 19px/1.35 "Fraunces", Georgia, serif; color: var(--white); }
+.st-title { margin: 0 0 14px; font: 400 clamp(22px, 2.2vw, 30px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); }
+.st-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid var(--faint); }
+.st-tiles div { padding: 12px 14px 0 0; }
+.st-tiles div + div { border-left: 1px solid var(--faint); padding-left: 14px; }
+.st-tiles b { display: block; font: 380 clamp(24px, 2.4vw, 34px)/1.1 "Fraunces", Georgia, serif; color: var(--green); letter-spacing: -.01em; }
+.st-tiles b.pend { color: var(--accent); font-style: italic; font-size: 20px; line-height: 1.7; }
+.st-tiles span { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); line-height: 1.35; }
+/* the frames */
+.frames { list-style: none; margin: 0; padding: 0; }
+.frame { min-height: 78vh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: center; align-items: center; padding: 32px 0; border-top: 1px solid var(--faint); opacity: .35; transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.frame.on { opacity: 1; }
+.frame:last-child { min-height: 80vh; }
+.pic { max-width: 220px; background: var(--card); border: 1px solid var(--faint); border-radius: 14px; padding: 14px; }
+.pic svg { width: 100%; height: auto; display: block; }
+.frame h2 { font: 400 clamp(24px, 2.6vw, 32px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); margin: 0 0 10px; }
+.frame h2 .n { color: var(--accent); margin-right: 8px; }
+.frame p { margin: 0 0 10px; max-width: 56ch; color: var(--ink); font-size: 17px; line-height: 1.55; }
+.frame .on-diagram { color: var(--dim); font-size: 14px; }
+.frame .on-diagram b { color: var(--accent); font-weight: 600; }
+.knob { max-width: 420px; margin-top: 18px; }
+.knob label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 6px; }
+.knob input { width: 100%; accent-color: var(--accent); height: 30px; margin: 0; }
+.knob .ticks { width: 100%; }
+.result { font: 380 48px/1.1 "Fraunces", Georgia, serif; color: var(--green); margin: 16px 0 2px; }
+.result.pending { color: var(--accent); font-size: 30px; font-style: italic; }
+.end { margin: 40px 0 72px; padding-top: 20px; border-top: 1px solid var(--faint); display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 15px; color: var(--dim); }
+.end a { color: var(--blue); }
+
+/* picture strokes (named st so they don't clash with the diagram's .s text) */
+.pic .st { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pic .thin { stroke-width: 1.4; opacity: .5; }
+.pic .o { stroke: var(--accent); } .pic .b { stroke: var(--blue); } .pic .g { stroke: var(--green); }
+.pic .f { fill: var(--ink); } .pic .fo { fill: var(--accent); } .pic .fb { fill: var(--blue); }
+.pic .lbl { fill: var(--dim); font: 14px -apple-system, sans-serif; text-anchor: middle; }
+.pic .travel { stroke-dasharray: 3 9; animation: go 1.6s linear infinite; }
+@keyframes go { to { stroke-dashoffset: -24; } }
+
+@media (max-width: 900px) {
+  .board { display: block; }
+  .st-head { margin-bottom: 6px; }
+  .st-foot { margin-top: 6px; min-height: 0; }
+  .st-now { font-size: 15px; margin-bottom: 2px; }
+  .st-title, .st-now { display: none; }
+  .st-tiles b { font-size: 18px; }
+  .st-tiles b.pend { font-size: 14px; line-height: 1.3; }
+  .st-tiles span { font-size: 11px; }
+  .st-tiles div { padding-top: 6px; }
+  .stage { height: auto; top: 0; z-index: 2; background: var(--paper); padding: 8px 0 10px; border-bottom: 1px solid var(--faint); }
+  body.simple .stage .sheet { padding: 4px; }
+  .frame p { font-size: 16px; }
+  .frame { grid-template-columns: 96px minmax(0, 1fr); align-items: start; min-height: 60vh; }
+  .pic { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .pic .travel { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body class="simple"><a href="../../p2p-conformance.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <nav class="top" aria-label="Pages"><span>Purchase-to-pay, the storyboard</span><span class="navr"><a href="index.html">6 pictures</a><a class="modebtn" href="technical.html">Show the technical version</a></span></nav>
+  <h1>How a checker catches a purchase that skipped the rules</h1>
+  <p class="sub">Scroll. Each frame lights up its part of the real diagram.</p>
+</div>
+
+<div class="wrap board">
+<div class="stage"><div id="stage">
+  <div class="st-head" aria-hidden="true"><span id="st-step">Frame 1 of 6</span><span class="st-dots" id="st-dots"></span></div>
+  <p class="st-title" id="st-title" aria-hidden="true"></p>
+  <div class="st-foot" id="st-foot" aria-live="polite"><p class="st-now" id="st-now"></p><div class="st-tiles" id="st-tiles"></div></div>
+</div></div>
+
+<main>
+  <ol class="frames">
+    <li class="frame" data-lit="log cases">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A list of records">
+        <rect class="st thin" x="40" y="30" width="220" height="170" rx="6"/>
+        <path class="st" d="M60 62H240M60 92H240M60 122H240M60 152H200"/><circle class="fo" cx="60" cy="62" r="4"/><circle class="fo" cx="60" cy="92" r="4"/><circle class="fo" cx="60" cy="122" r="4"/><circle class="fo" cx="60" cy="152" r="4"/>
+        <text class="lbl" x="150" y="226">who · what · when</text></svg></div>
+      <div>
+        <h2><span class="n">1</span>Every purchase leaves a trail</h2>
+        <p>Each step of a purchase is written down: who did it, what it was, and when. That trail is all the checker gets to see.</p>
+        <p class="on-diagram">On the diagram: <b>Records</b> and <b>Purchases</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="trace">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="Six dots in a row, two swapped">
+        <g id="order-dots"></g><text class="lbl" x="150" y="190">bill came before the goods</text></svg></div>
+      <div>
+        <h2><span class="n">2</span>Steps should follow an order</h2>
+        <p>A clean purchase goes ask, approve, order, receive, bill, pay. In this one the bill was booked before the goods arrived.</p>
+        <p class="on-diagram">On the diagram: <b>What happened</b>. Orange steps are out of place.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="rules verdict result">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="Five boxes, one marked">
+        <g id="rule-boxes"></g><text class="lbl" x="150" y="200">5 rules, every purchase</text></svg></div>
+      <div>
+        <h2><span class="n">3</span>Five rules check every purchase</h2>
+        <p>Each rule asks one question, like "did the goods arrive before the bill?" It answers broke, fine, or can't tell. Can't tell never counts as broke.</p>
+        <p class="on-diagram">On the diagram: <b>Five rules</b> and the <b>Result</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="redesign result" data-loop="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A loop arrow around a check mark">
+        <circle class="st thin" cx="150" cy="112" r="78"/><path class="st b" d="M150 34 a78 78 0 1 1 -74 54"/><path class="st b" d="M70 76 l6 14 l14 -6"/>
+        <path class="st g" d="M122 112 l18 18 l36 -40"/><text class="lbl" x="150" y="226">change it, test again</text></svg></div>
+      <div>
+        <h2><span class="n">4</span>Fix the process, then test again</h2>
+        <p>Each problem got a fix that makes it impossible: hold the bill until the goods arrive, cap the bill at what arrived, or send a changed order back for approval. Then the same purchases ran again.</p>
+        <p class="on-diagram">On the diagram: <b>The fix</b> and the <b>round 2</b> arrow.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="cases rules result">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A bar a bit more than half full">
+        <rect class="st thin" x="40" y="80" width="220" height="44" rx="4"/><rect class="fo" x="40" y="80" width="124" height="44" rx="4"/>
+        <path class="st" d="M164 70V134"/><text x="102" y="64" text-anchor="middle" style="font: 400 30px Fraunces, Georgia, serif; fill: var(--white)">56.5%</text>
+        <text class="lbl" x="150" y="170">billed before the order</text></svg></div>
+      <div>
+        <h2><span class="n">5</span>A real company is messier</h2>
+        <p>The same rules ran on 251,734 real purchases from one company. Some problems never happen there; others are part of normal business.</p>
+        <p class="on-diagram">On the diagram: the same <b>Purchases</b>, <b>Five rules</b> and <b>Result</b>, on real data.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="cases trace rules result">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A grid of twenty squares">
+        <g id="pick-grid"></g><text class="lbl" x="150" y="226">20 purchases per problem</text></svg></div>
+      <div>
+        <h2><span class="n">6</span>Try it: plant a problem</h2>
+        <p>Slide through the six practice problems and watch which rule catches it. These are the project's real counts.</p>
+        <div class="knob">
+          <label for="pick">What goes wrong</label>
+          <input type="range" id="pick" min="0" max="5" step="1" value="2" aria-valuetext="Billed before delivery">
+          <div class="ticks" aria-hidden="true"><span>none</span><span>late</span><span>bill first</span><span>too much</span><span>slow</span><span>changed</span></div>
+        </div>
+        <div class="result" id="pick-res" aria-live="polite"></div>
+        <p class="on-diagram" id="pick-note"></p>
+      </div>
+    </li>
+  </ol>
+  <footer class="end"><span>Data: a seeded practice log and the BPI Challenge 2019 purchasing log. Numbers from the project's own results.</span><a href="technical.html">Every setting, rule and line of code</a></footer>
+</main>
+</div>
+<script src="app.js?v=5"></script>
+<script>
+"use strict";
+(() => {
+  const q = (s) => document.querySelector(s);
+  const PICK = ["S1", "S2", "S3", "S4", "S5", "S6"], CATCHES = { S3: "R2", S4: "R3", S6: "R4" };
+  const fmt = (n) => n.toLocaleString("en-US");
+  const per = (x, d = 1) => (x * 100).toFixed(d) + "%";
+
+  // small pictures drawn in code
+  let d = "";
+  ["Ask", "OK", "Order", "Bill", "Goods", "Pay"].forEach((w, i) => {
+    const x = 30 + i * 48, o = i === 3 || i === 4;
+    d += `<circle class="st${o ? " o" : ""}" cx="${x}" cy="110" r="16"/><text class="lbl" x="${x}" y="150">${w}</text>` + (i < 5 ? `<path class="st thin" d="M${x + 19} 110H${x + 29}"/>` : "");
+  });
+  q("#order-dots").innerHTML = d;
+  let b = "";
+  for (let i = 0; i < 5; i++) b += `<rect class="st${i === 1 ? " o" : ""}" x="${34 + i * 48}" y="84" width="40" height="40" rx="4"/>` + (i === 1 ? `<path class="st o" d="M${44 + i * 48} 94l20 20M${64 + i * 48} 94l-20 20"/>` : `<path class="st g" d="M${44 + i * 48} 104l7 7l13 -14"/>`);
+  q("#rule-boxes").innerHTML = b;
+  let g = "";
+  for (let i = 0; i < 20; i++) g += `<rect class="${i < 20 ? "st" : ""}" x="${50 + (i % 5) * 42}" y="${30 + Math.floor(i / 5) * 42}" width="32" height="32" rx="3" data-i="${i}"/>`;
+  q("#pick-grid").innerHTML = g;
+
+  const ready = new Promise((res) => (DATA ? res() : document.addEventListener("p2p-ready", res, { once: true })));
+  const figure = fetch("technical.html").then((r) => r.text()).then((html) => {
+    const fig = new DOMParser().parseFromString(html, "text/html").querySelector("figure.sheet");
+    fig.querySelectorAll("[tabindex],[role]").forEach((e) => { e.removeAttribute("tabindex"); e.removeAttribute("role"); });
+    q("#stage").insertBefore(fig, q("#st-foot"));
+  });
+
+  // put the diagram in a given setting, using the main page's own drawing code
+  function show(track, scen, rule) {
+    Object.assign(state, { track, scen, rule });
+    drawCells(); drawChain(); drawChips();
+    const c = cell(), fixed = track === "r2";
+    q("#res-big").textContent = c ? pct(c.k / c.n) : "can't check";
+    q("#res-pf").textContent = c ? "broke the rule" : "not checkable here";
+    q("#res-p").textContent = track === "field" ? `${num(group().n_cases)} purchases` : group().conformance ? `${pct(group().conformance)} follow every rule` : "none follow every rule";
+    q('[data-part="redesign"]').classList.toggle("off", !fixed);
+    q("#rd-pf").textContent = fixed ? FIX_NAME[scen] : "";
+    q("#rd-p").textContent = fixed ? "60 broken → 0" : "";
+    q("#log-pf").textContent = track === "field" ? "1.6M steps, real company" : "740 steps, practice run";
+  }
+
+  const T = (v, label, pend) => ({ v, label, pend });
+  const lab = () => DATA.lab, fld = (s, r) => DATA.field[s].rules[r];
+  const planted = () => ["S3", "S4", "S6"].reduce((n, s) => n + lab()[s].rules[CATCHES[s]].k, 0);
+  const falseAlarms = () => ["S1", "S2", "S5"].reduce((n, s) => n + Object.values(lab()[s].rules).reduce((m, c) => m + c.k, 0), 0);
+  const afterFix = () => ["S3R", "S4R", "S6R"].reduce((n, s) => n + Object.values(lab()[s].rules).reduce((m, c) => m + c.k, 0), 0);
+  const FRAMES = [
+    { set: ["r1", "S1", "R1"], now: () => "Every step of every purchase is written down: who did what, and when.",
+      tiles: () => [T("120", "practice purchases, 20 of each kind"), T("740", "steps recorded in the practice run"), T(fmt(DATA.field.overall.n_cases), "real purchases from one company")] },
+    { set: ["r1", "S3", "R2"], now: () => "A clean purchase goes ask, approve, order, receive, bill, pay. Here the bill came first.",
+      tiles: () => [T("6", "steps in a clean purchase"), T("3", "mistakes planted: bill first, billed too much, changed order"), T("3", "harmless delays, to test for false alarms")] },
+    { set: ["r1", "S3", "R2"], now: () => "Five rules check each purchase. Each answers broke, fine or can't tell.",
+      tiles: () => [T(`${planted()} of 60`, "planted mistakes caught"), T(String(falseAlarms()), "false alarms on the 60 clean purchases"), T("3", "possible answers: broke, fine, can't tell")] },
+    { set: ["r2", "S3R", "R2"], now: () => "Each problem got a fix, and the same purchases ran again.",
+      tiles: () => [T(`${afterFix()} of 60`, "broke a rule after the fix"), T("3", "fixes: hold the bill, cap it, approve again"), T("not yet", "tested inside real business software", true)] },
+    { set: ["field", "2way", "R1"], now: () => "At a real company, the same rules tell a messier story.",
+      tiles: () => { const a = fld("2way", "R1"), b = fld("after", "R3"), c = fld("after", "R2");
+        return [T(per(a.k / a.n), "of purchases with no delivery check were billed before the order"), T(per(b.k / b.n), "of bills a little off from the order, mostly routine"), T(`${fmt(c.k)} of ${fmt(c.n)}`, "billed before the goods, where the system blocks it")]; } },
+    { set: null, now: () => "Pick a problem and watch which rule catches it.",
+      tiles: () => { const s = PICK[+q("#pick").value], r = CATCHES[s] || "R1", c = lab()[s].rules[r];
+        return [T(SCENS_PLAIN[s], "the planted problem"), T(`${c.k} of 20`, "purchases flagged"), T(CATCHES[s] ? RULE_SHORT.lab[r] : "none", "rule that caught it")]; } },
+  ];
+
+  function pick() {
+    const i = +q("#pick").value, s = PICK[i], r = CATCHES[s] || "R1", c = lab()[s].rules[r];
+    q("#pick").setAttribute("aria-valuetext", SCENS_PLAIN[s]);
+    show("r1", s, r);
+    q("#pick-res").textContent = CATCHES[s] ? `${c.k} of 20 caught` : "0 false alarms";
+    q("#pick-note").textContent = CATCHES[s] ? `The "${RULE_SHORT.lab[r]}" rule flagged every one, and no other rule fired.` : `${SCENS_PLAIN[s]} breaks no rule, so a good checker stays quiet. It did.`;
+    q("#pick-grid").querySelectorAll("rect").forEach((e) => e.setAttribute("class", "st" + (CATCHES[s] ? " o" : " g")));
+  }
+
+  let current = 0;
+  function caption() {
+    const f = FRAMES[current];
+    q("#st-title").textContent = document.querySelectorAll(".frame h2")[current].lastChild.textContent;
+    q("#st-now").textContent = f.now();
+    q("#st-tiles").innerHTML = f.tiles().map((t) => `<div><b class="${t.pend ? "pend" : ""}">${t.v}</b><span>${t.label}</span></div>`).join("");
+    q("#st-step").textContent = `Frame ${current + 1} of 6`;
+    q("#st-dots").innerHTML = FRAMES.map((_, i) => `<i class="${i < current ? "done" : i === current ? "now" : ""}"></i>`).join("");
+  }
+  function activate(fr) {
+    current = [...document.querySelectorAll(".frame")].indexOf(fr);
+    document.querySelectorAll(".frame").forEach((x) => x.classList.toggle("on", x === fr));
+    const lit = fr.dataset.lit.split(" ");
+    document.body.classList.add("dimmed");
+    document.body.classList.toggle("loop-on", fr.dataset.loop === "on");
+    document.querySelectorAll(".sheet .part").forEach((p) => p.classList.toggle("lit", lit.includes(p.dataset.part)));
+    const f = FRAMES[current];
+    if (f.set) show(...f.set); else pick();
+    caption();
+  }
+  Promise.all([ready, figure]).then(() => {
+    q("#pick").addEventListener("input", () => { pick(); if (current === 5) caption(); });
+    pick();
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) activate(e.target); }), { rootMargin: "-55% 0px -40% 0px" });
+    const frames = [...document.querySelectorAll(".frame")];
+    frames.forEach((f) => io.observe(f));
+    activate(frames[0]);
+  });
+})();
+</script>
+</body>
+</html>

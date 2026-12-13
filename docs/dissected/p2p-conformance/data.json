@@ -1,0 +1,635 @@
+{
+ "code_ref": {
+  "repo": "https://github.com/Atishmondi/p2p-conformance-experiment",
+  "commit": "55216cb6"
+ },
+ "n_events_field": 1595596,
+ "lab": {
+  "S1": {
+   "round": "r1",
+   "n": 20,
+   "conformance": 1.0,
+   "mean_cycle": 7.1838,
+   "cases": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S2": {
+   "round": "r1",
+   "n": 20,
+   "conformance": 1.0,
+   "mean_cycle": 10.0257,
+   "cases": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S3": {
+   "round": "r1",
+   "n": 20,
+   "conformance": 0.0,
+   "mean_cycle": 7.2433,
+   "cases": [
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2",
+    "R2"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 20,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S4": {
+   "round": "r1",
+   "n": 20,
+   "conformance": 0.0,
+   "mean_cycle": 7.7036,
+   "cases": [
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3",
+    "R3"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 20,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S5": {
+   "round": "r1",
+   "n": 20,
+   "conformance": 1.0,
+   "mean_cycle": 9.7123,
+   "cases": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S6": {
+   "round": "r1",
+   "n": 20,
+   "conformance": 0.0,
+   "mean_cycle": 8.0373,
+   "cases": [
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4",
+    "R4"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 20,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S3R": {
+   "round": "r2",
+   "n": 20,
+   "conformance": 1.0,
+   "mean_cycle": 8.3935,
+   "cases": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S4R": {
+   "round": "r2",
+   "n": 20,
+   "conformance": 1.0,
+   "mean_cycle": 7.7318,
+   "cases": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  },
+  "S6R": {
+   "round": "r2",
+   "n": 20,
+   "conformance": 1.0,
+   "mean_cycle": 9.1887,
+   "cases": [
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK",
+    "OK"
+   ],
+   "rules": {
+    "R1": {
+     "k": 0,
+     "n": 20
+    },
+    "R2": {
+     "k": 0,
+     "n": 20
+    },
+    "R3": {
+     "k": 0,
+     "n": 20
+    },
+    "R4": {
+     "k": 0,
+     "n": 20
+    },
+    "R5": {
+     "k": 0,
+     "n": 20
+    }
+   }
+  }
+ },
+ "field": {
+  "overall": {
+   "n_cases": 251734,
+   "rules": {
+    "R1": {
+     "k": 3450,
+     "n": 251734
+    },
+    "R2": {
+     "k": 0,
+     "n": 11128
+    },
+    "R3": {
+     "k": 1584,
+     "n": 210692
+    },
+    "R4": {
+     "k": 26366,
+     "n": 251734
+    },
+    "R5": {
+     "k": 408,
+     "n": 251734
+    }
+   }
+  },
+  "2way": {
+   "n_cases": 1044,
+   "rules": {
+    "R1": {
+     "k": 590,
+     "n": 1044
+    },
+    "R2": null,
+    "R3": null,
+    "R4": {
+     "k": 10,
+     "n": 1044
+    },
+    "R5": {
+     "k": 0,
+     "n": 1044
+    }
+   }
+  },
+  "after": {
+   "n_cases": 15182,
+   "rules": {
+    "R1": null,
+    "R2": {
+     "k": 0,
+     "n": 11128
+    },
+    "R3": {
+     "k": 1584,
+     "n": 11128
+    },
+    "R4": {
+     "k": 1882,
+     "n": 15182
+    },
+    "R5": null
+   }
+  },
+  "before": {
+   "n_cases": 221010,
+   "rules": {
+    "R1": null,
+    "R2": null,
+    "R3": {
+     "k": 0,
+     "n": 199564
+    },
+    "R4": {
+     "k": 23315,
+     "n": 221010
+    },
+    "R5": null
+   }
+  }
+ },
+ "evaluation": {
+  "r1_viol_rate": 1.0,
+  "r2_viol_rate": 0.0,
+  "abs_reduction": 1.0,
+  "rel_reduction": 1.0,
+  "chi2": 120.0,
+  "p_value": 6.326068264e-28,
+  "cohens_h": 3.141592654,
+  "r1_ci_low": 0.9398260695,
+  "r1_ci_high": 1.0,
+  "r2_ci_low": 0.0,
+  "r2_ci_high": 0.06017393048,
+  "fisher_p": 2.070073888e-35,
+  "s1_n": 20.0,
+  "s2_n": 20.0,
+  "s1_mean_cycle": 7.183845486,
+  "s2_mean_cycle": 10.02570023,
+  "s1_std_cycle": 1.192703847,
+  "s2_std_cycle": 1.389562787,
+  "s1_median_cycle": 6.843836806,
+  "s2_median_cycle": 9.767540509,
+  "s1_summary_mean_cycle": 7.1838,
+  "s2_summary_mean_cycle": 10.0257,
+  "s1_s2_mean_diff": -2.841854745,
+  "s2_minus_s1_diff": 2.841854745,
+  "welch_t": -6.940207133,
+  "welch_df": 37.14640574,
+  "welch_p": 3.336269605e-08,
+  "cohens_d_cycle": 2.194686197,
+  "Vendor_A_n": 40.0,
+  "Vendor_A_viol": 19.0,
+  "Vendor_A_viol_rate": 0.475,
+  "Vendor_A_ci_low": 0.3293522955,
+  "Vendor_A_ci_high": 0.6250289315,
+  "Vendor_B_n": 40.0,
+  "Vendor_B_viol": 21.0,
+  "Vendor_B_viol_rate": 0.525,
+  "Vendor_B_ci_low": 0.3749710685,
+  "Vendor_B_ci_high": 0.6706477045,
+  "Vendor_C_n": 40.0,
+  "Vendor_C_viol": 20.0,
+  "Vendor_C_viol_rate": 0.5,
+  "Vendor_C_ci_low": 0.351992788,
+  "Vendor_C_ci_high": 0.648007212
+ },
+ "hypotheses": [
+  {
+   "hypo_id": "H1",
+   "rule": "R1",
+   "status": "supported",
+   "predicted_signature": "P(maverick|2-way-match) >> overall; 2-way rate >0.5"
+  },
+  {
+   "hypo_id": "H2",
+   "rule": "R2",
+   "status": "nuanced",
+   "predicted_signature": "P(R2 viol|invoice-after-GR) ~= lab S3 rate 1.0 (falsifier-A band 0.1-0.25, anchor 0.167)"
+  },
+  {
+   "hypo_id": "H3",
+   "rule": "R3",
+   "status": "supported",
+   "predicted_signature": "P(R3 value-delta|after-GR) >0 (lab S4=1.0 proxy); field after-GR rate >>0 with low correction"
+  },
+  {
+   "hypo_id": "H4",
+   "rule": "R3",
+   "status": "supported",
+   "predicted_signature": "P(R3 viol|invoice-before-GR)=0 structural (no GR reference at invoice time)"
+  },
+  {
+   "hypo_id": "H5",
+   "rule": "R4",
+   "status": "nuanced",
+   "predicted_signature": "P(R4 qty/price rework) elevated vs F2 base 0.0215 (band 0.0015-0.0415); lab S6=1.0 scales down in field"
+  },
+  {
+   "hypo_id": "H6",
+   "rule": "R4",
+   "status": "supported",
+   "predicted_signature": "P(approval-change-after-PO|2-way) high (~1.0); routine workflow correctly excluded from corrected R4"
+  },
+  {
+   "hypo_id": "H7",
+   "rule": "R5",
+   "status": "supported",
+   "predicted_signature": "P(R5 viol) <0.01 rare"
+  },
+  {
+   "hypo_id": "H8",
+   "rule": "redesign",
+   "status": "open",
+   "predicted_signature": "Lab redesign S3/S4/S6 -> S3R/S4R/S6R drives violations 1.0->0.0; transfers to field (UNTESTED)"
+  }
+ ]
+}

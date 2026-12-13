@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchase-to-Pay, Dissected</title>
+<meta name="description" content="An interactive blueprint of a purchase-to-pay conformance check: five rules, a lab experiment and 251,734 real purchasing cases from BPI Challenge 2019.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body><a href="../../p2p-conformance.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<a class="skip" href="#text-version">Skip to the text version</a>
+
+<header>
+  <div class="modebar"><a class="eli5-link" href="storyboard.html">Explain it in 6 pictures</a><a id="mode" href="storyboard.html">Show the simple version</a></div>
+  <h1>Catch a purchase that skipped the rules</h1>
+<p class="lede tech">A rule-based conformance checker replays each purchase-to-pay case against five ordering and quantity rules and returns True, False or None (cannot tell) per rule. It ran on a seeded lab log (120 cases, six injected scenarios), on a redesigned second round (60 cases), and on all 251,734 cases of the BPI Challenge 2019 log. Hover or tap any box for its spec; click it for the rule logic and the exact line of code.</p>
+</header>
+
+<main>
+  <form class="controls" aria-label="Experiment settings" onsubmit="return false">
+    <fieldset>
+      <legend>Data <span class="hint tech">lab round or field log</span></legend>
+      <div class="seg" id="track"></div>
+    </fieldset>
+    <fieldset>
+      <legend id="scen-legend">Scenario</legend>
+      <div class="seg" id="scen"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Rule <span class="hint tech">R1 to R5</span></legend>
+      <div class="seg" id="rule"></div>
+    </fieldset>
+  </form>
+  <div class="try" aria-label="Quick examples" role="group">
+    <span>Try:</span>
+    <button type="button" data-try="r1|S1|R1|trace">A clean purchase</button>
+    <button type="button" data-try="r1|S3|R2|rules">Bill before the goods</button>
+    <button type="button" data-try="r2|S3R|R2|redesign">After the fix</button>
+    <button type="button" data-try="field|2way|R1|cases">Real company: buying without an order</button>
+  </div>
+  <p class="note" id="combo-note" role="status"></p>
+
+  <figure class="sheet">
+    <svg id="diagram" viewBox="0 0 1200 470" role="group" aria-labelledby="dg-title">
+      <title id="dg-title">Diagram of the purchase-to-pay conformance check. Each box is a button that opens its details.</title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0V10" stroke="currentColor" stroke-width="1.5"/></marker>
+      </defs>
+
+      <g class="dim">
+        <line x1="405" y1="74" x2="815" y2="74" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="610" y="66">EVERY CASE · 5 RULES · VERDICT TRUE / FALSE / NONE</text>
+        <line x1="30" y1="300" x2="160" y2="300" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="95" y="318" id="dim-log">740 EVENTS</text>
+      </g>
+
+      <g class="flow">
+        <path d="M160 225H193" marker-end="url(#arr)"/>
+        <path d="M375 220H418" marker-end="url(#arr)"/>
+        <path d="M610 212V223" marker-end="url(#arr)"/>
+        <path d="M800 282H848" marker-end="url(#arr)"/>
+        <path d="M1000 220H1038" marker-end="url(#arr)"/>
+        <path class="loop" d="M1107 275V410H95V282" marker-end="url(#arr)"/>
+      </g>
+      <text class="pf loop-p" x="600" y="430">round 2: fix the process, test again</text><text class="ann" x="600" y="430">ROUND 2: CHANGE THE PROCESS, RERUN THE SAME SCENARIOS, CHECK THE NEW LOG</text>
+
+      <rect class="encl" x="405" y="92" width="410" height="262"/>
+      <text class="ann left" x="415" y="346">THE CHECKER · ONE CASE AT A TIME</text>
+
+      <g class="part" data-part="log" transform="translate(30 170)">
+        <rect width="130" height="110"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">1</text>
+        <text class="t" x="65" y="30" id="log-t">EVENT LOG</text>
+        <text class="s" id="log-src" x="65" y="52">synthetic, seed 42</text>
+        <text class="s" x="65" y="70">case · activity · time</text>
+        <text class="s" x="65" y="92">+ qty ordered/recv/inv</text><g class="ico"><path d="M50 18h30M50 26h30M50 34h30M50 42h20"/><path class="acc" d="M44 18h2M44 26h2M44 34h2M44 42h2"/></g><text class="pn" x="65" y="70">Records</text><text class="pf" id="log-pf" x="65" y="90">every step, logged</text>
+      </g>
+
+      <g class="part" data-part="cases" transform="translate(195 110)">
+        <rect width="180" height="225"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">2</text>
+        <text class="t" x="90" y="24" id="cases-t">CASES</text><text class="pn" x="90" y="24">Purchases</text>
+        <text class="s" id="case-n" x="90" y="42">20 cases</text><text class="pf" id="case-p" x="90" y="42">one box = one purchase</text>
+        <g id="cells" transform="translate(12 54)"></g>
+        <text class="s hl" id="case-label" x="90" y="214"></text><text class="pf" id="case-lp" x="90" y="214"></text>
+      </g>
+
+      <g class="part" data-part="trace" transform="translate(420 104)">
+        <rect width="380" height="108"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">3</text>
+        <text class="t" x="190" y="22" id="trace-t">TRACE</text><text class="pn" x="190" y="22">What happened</text>
+        <g id="chain" transform="translate(10 36)"></g>
+        <text class="s" id="trace-note" x="190" y="98"></text><text class="pf" id="trace-lp" x="190" y="98"></text>
+      </g>
+
+      <g class="part" data-part="rules" transform="translate(420 225)">
+        <rect width="380" height="108"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">4</text>
+        <text class="t" x="190" y="22" id="rules-t">5 RULES</text><text class="pn" x="190" y="22">Five rules</text>
+        <g id="chips" transform="translate(12 34)"></g>
+        <text class="s hl" id="rule-def" x="190" y="96"></text><text class="pf" id="rule-lp" x="190" y="96"></text>
+      </g>
+
+      <g class="part" data-part="verdict" transform="translate(800 30)">
+        <path class="leader" d="M20 195V20H60"/>
+        <rect class="tag" x="60" y="6" width="190" height="28"/>
+        <text class="s" x="155" y="25">TRUE · FALSE · NONE</text><text class="pf" x="155" y="25">"can't tell" is never a hit</text>
+      </g>
+
+      <g class="part" data-part="result" transform="translate(850 140)">
+        <rect width="150" height="160"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">5</text>
+        <text class="t" x="75" y="26">RESULT</text><text class="pn" x="75" y="26">Result</text><text class="pf" id="res-pf" x="75" y="92"></text>
+        <text class="big" id="res-big" x="75" y="68"></text>
+        <text class="s" id="res-sub" x="75" y="92">rule broken</text>
+        <text class="s hl" id="res-k" x="75" y="118"></text>
+        <text class="s" id="res-conf" x="75" y="142"></text><text class="pf" id="res-p" x="75" y="142"></text>
+      </g>
+
+      <g class="part dp" data-part="redesign" transform="translate(1040 165)">
+        <rect width="135" height="110"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">6</text>
+        <text class="t" x="67" y="24" id="rd-t">REDESIGN</text><text class="pn" x="67" y="24">The fix</text><text class="pf" id="rd-pf" x="67" y="50"></text>
+        <text class="s hl" id="rd-name" x="67" y="50"></text>
+        <text class="s" id="rd-sub" x="67" y="70"></text><text class="pf" id="rd-p" x="67" y="70"></text>
+        <text class="s off-label" x="67" y="96">OFF</text>
+      </g>
+
+      <g class="titleblock" transform="translate(885 440)">
+        <rect width="305" height="26"/>
+        <text x="10" y="17">P2P-CONFORMANCE · AUDIT SHEET 1/1</text>
+      </g>
+    </svg>
+    <figcaption class="plain">Read left to right: the records are split into purchases, each purchase's steps are compared with the five rules, and the result counts how many broke one. Orange means a rule was broken. Tap any box to learn what it does.</figcaption>
+    <figcaption class="tech">The checker is deterministic and has no tuning: each rule returns True (violation), False (conforms) or None (missing evidence or a timestamp tie), and None never counts as a violation. Field rules R1, R3 and R4 use BPI 2019 activities, so they are proxies of the lab rules, not the same test.</figcaption>
+  </figure>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <div class="panels">
+    <section class="readout" aria-labelledby="ro-h">
+      <h2 id="ro-h">Result</h2>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <div class="stats">
+        <div><span class="k" id="r-rate-k">Rule broken in</span><span class="v" id="r-rate"></span></div>
+        <div><span class="k" id="r-k-k">Cases</span><span class="v" id="r-k"></span></div>
+        <div><span class="k" id="r-ci-k">95% range</span><span class="v" id="r-ci"></span></div>
+        <div><span class="k" id="r-conf-k">Fully clean</span><span class="v" id="r-conf"></span></div>
+      </div>
+      <svg id="chart" viewBox="0 0 440 210" role="img" aria-labelledby="chart-t"><title id="chart-t">Share of cases breaking each rule</title></svg>
+      <p class="fine" id="ceiling"></p>
+    </section>
+
+    <section class="detail" id="detail" aria-labelledby="d-title" tabindex="-1">
+      <p class="eyebrow" id="d-no"></p>
+      <h2 id="d-title"></h2>
+      <p id="d-spec"></p>
+      <h3 class="tech">Logic</h3>
+      <pre class="tech" id="d-formula"></pre>
+      <h3 class="tech">Implemented in</h3>
+      <p class="plain fine">Want the logic and the exact code? Use "Show the technical version" at the top.</p>
+      <ul class="tech" id="d-refs"></ul>
+    </section>
+  </div>
+
+  <section id="text-version" class="textver" aria-labelledby="tv-h">
+    <h2 id="tv-h">Text version</h2>
+    <p>The same content as the diagram, as a list, for the settings chosen above.</p>
+    <ol id="tv-steps"></ol>
+    <h3>All results</h3>
+    <div class="tablewrap"><table id="tv-table"><caption>Cases breaking each rule, as broken / checked. "Can't check" means that group has no step the rule could look at.</caption></table></div>
+  </section>
+</main>
+
+<footer>
+  <p>Numbers come from <code>data.json</code>, built by <code>build_data.py</code> from the project's <code>data/</code> folder. Still open: whether the lab fix works inside a real ERP system (hypothesis H8, the Odoo experiment), so nothing here claims it does. Code links point to commit <span id="commit"></span>.</p>
+</footer>
+<noscript><p class="note">This page needs JavaScript for the interactive diagram.</p></noscript>
+<script src="app.js?v=5"></script>
+</body>
+</html>

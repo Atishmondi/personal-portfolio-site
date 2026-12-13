@@ -1,0 +1,3694 @@
+{
+ "commit": "9771b983",
+ "tests_passed": 199,
+ "cut": 0.15,
+ "cuts": [
+  0.15,
+  0.3,
+  0.45,
+  0.6,
+  0.75,
+  0.9
+ ],
+ "limit": 5,
+ "max_text": 12000,
+ "max_tags": 5,
+ "max_embed": 8000,
+ "ai_model": "gemini-3.6-flash",
+ "embed_model": "gemini-embedding-001",
+ "example": "sleep",
+ "queries": {
+  "sleep": "things I saved about sleeping",
+  "prog": "python learning",
+  "fin": "money budget",
+  "fit": "workout routine",
+  "uni": "german university application",
+  "keyword": "xylophonist",
+  "nomatch": "quantum knitting patterns for mars"
+ },
+ "notes": {
+  "sleep": {
+   "id": 1,
+   "title": "Night rest log",
+   "summary": "Early bedtime and dark room helped deep rest.",
+   "tags": [
+    "sleep",
+    "health"
+   ],
+   "text": "Went to bed at 10pm, kept phone away, woke up refreshed after eight hours of slumber.",
+   "has_vector": true
+  },
+  "prog": {
+   "id": 2,
+   "title": "Python study notes",
+   "summary": "Practiced loops and functions from tutorial.",
+   "tags": [
+    "python",
+    "coding"
+   ],
+   "text": "Studied defining functions, for loops over lists, and handling dictionaries in scripts.",
+   "has_vector": true
+  },
+  "uni": {
+   "id": 3,
+   "title": "Munich uni paperwork",
+   "summary": "Gathered transcripts and language proof for admission.",
+   "tags": [
+    "university",
+    "germany"
+   ],
+   "text": "Need to submit bachelor certificate, motivation letter, and housing form before the July deadline for Bavaria enrollment.",
+   "has_vector": true
+  },
+  "fit": {
+   "id": 4,
+   "title": "Gym plan",
+   "summary": "Strength sessions three times a week.",
+   "tags": [
+    "fitness",
+    "gym"
+   ],
+   "text": "My current workout routine is squats on Monday, pushups on Wednesday, and a long run on Saturday.",
+   "has_vector": true
+  },
+  "fin": {
+   "id": 5,
+   "title": "Monthly spending review",
+   "summary": "Tracked groceries and rent against plan.",
+   "tags": [
+    "money",
+    "finance"
+   ],
+   "text": "Compared grocery bills and rent payments to the monthly allowance and set aside savings.",
+   "has_vector": true
+  },
+  "ai": {
+   "id": 6,
+   "title": "Transformer reading",
+   "summary": "Attention layers and token mixing notes.",
+   "tags": [
+    "ai",
+    "ml"
+   ],
+   "text": "Read about self-attention maps, pretraining objectives, and evaluation harnesses.",
+   "has_vector": true
+  },
+  "personal": {
+   "id": 7,
+   "title": "Grocery list",
+   "summary": "Weekly shop items.",
+   "tags": [
+    "personal",
+    "shopping"
+   ],
+   "text": "Milk, eggs, bread, apples, and coffee beans for the week.",
+   "has_vector": false
+  },
+  "nap": {
+   "id": 8,
+   "title": "Nap experiment",
+   "summary": "Twenty minute afternoon doze trial.",
+   "tags": [
+    "nap",
+    "rest"
+   ],
+   "text": "Tried a short afternoon snooze with an eye mask and felt alert afterwards.",
+   "has_vector": true
+  },
+  "keyword": {
+   "id": 9,
+   "title": "Rare word vault",
+   "summary": "Uncommon term collection.",
+   "tags": [
+    "vault",
+    "words"
+   ],
+   "text": "My friend the xylophonist played an encore at the harbor concert last June.",
+   "has_vector": true
+  },
+  "receipt": {
+   "id": 10,
+   "title": "Receipt scan",
+   "summary": "Coffee receipt saved.",
+   "tags": [
+    "receipts"
+   ],
+   "text": "Oat latte purchase downtown, kept for expense history.",
+   "has_vector": false
+  }
+ },
+ "captures": {
+  "ok": {
+   "note_id": 1,
+   "title": "Night rest log",
+   "tags": [
+    "sleep",
+    "health"
+   ],
+   "note_type": "note",
+   "ai_ok": true,
+   "embed_ok": true,
+   "reply": "✅ Saved\n\n**Night rest log**\n\n#sleep #health\n\n`/note view 1`"
+  },
+  "tag_down": {
+   "note_id": 1,
+   "title": "Went to bed at 10pm, kept phone away, woke up refreshed afte",
+   "tags": [],
+   "note_type": "note",
+   "ai_ok": false,
+   "embed_ok": true,
+   "reply": "✅ Saved\n\n**Went to bed at 10pm, kept phone away, woke up refreshed afte**\n\n`/note view 1`\n_(AI summary unavailable — original saved.)_"
+  },
+  "embed_down": {
+   "note_id": 1,
+   "title": "Night rest log",
+   "tags": [
+    "sleep",
+    "health"
+   ],
+   "note_type": "note",
+   "ai_ok": true,
+   "embed_ok": false,
+   "reply": "✅ Saved\n\n**Night rest log**\n\n#sleep #health\n\n`/note view 1`"
+  },
+  "query_down": {
+   "note_id": 1,
+   "title": "Night rest log",
+   "tags": [
+    "sleep",
+    "health"
+   ],
+   "note_type": "note",
+   "ai_ok": true,
+   "embed_ok": true,
+   "reply": "✅ Saved\n\n**Night rest log**\n\n#sleep #health\n\n`/note view 1`"
+  }
+ },
+ "totals": {
+  "ok|0.15": {
+   "right": 7,
+   "of": 7
+  },
+  "ok|0.30": {
+   "right": 7,
+   "of": 7
+  },
+  "ok|0.45": {
+   "right": 7,
+   "of": 7
+  },
+  "ok|0.60": {
+   "right": 7,
+   "of": 7
+  },
+  "ok|0.75": {
+   "right": 7,
+   "of": 7
+  },
+  "ok|0.90": {
+   "right": 7,
+   "of": 7
+  },
+  "tag_down|0.15": {
+   "right": 7,
+   "of": 7
+  },
+  "tag_down|0.30": {
+   "right": 7,
+   "of": 7
+  },
+  "tag_down|0.45": {
+   "right": 7,
+   "of": 7
+  },
+  "tag_down|0.60": {
+   "right": 7,
+   "of": 7
+  },
+  "tag_down|0.75": {
+   "right": 7,
+   "of": 7
+  },
+  "tag_down|0.90": {
+   "right": 7,
+   "of": 7
+  },
+  "embed_down|0.15": {
+   "right": 6,
+   "of": 7
+  },
+  "embed_down|0.30": {
+   "right": 6,
+   "of": 7
+  },
+  "embed_down|0.45": {
+   "right": 6,
+   "of": 7
+  },
+  "embed_down|0.60": {
+   "right": 6,
+   "of": 7
+  },
+  "embed_down|0.75": {
+   "right": 6,
+   "of": 7
+  },
+  "embed_down|0.90": {
+   "right": 6,
+   "of": 7
+  },
+  "query_down|0.15": {
+   "right": 3,
+   "of": 7
+  },
+  "query_down|0.30": {
+   "right": 3,
+   "of": 7
+  },
+  "query_down|0.45": {
+   "right": 3,
+   "of": 7
+  },
+  "query_down|0.60": {
+   "right": 3,
+   "of": 7
+  },
+  "query_down|0.75": {
+   "right": 3,
+   "of": 7
+  },
+  "query_down|0.90": {
+   "right": 3,
+   "of": 7
+  }
+ },
+ "runs": {
+  "ok|sleep|0.15": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "ok|sleep|0.30": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "ok|sleep|0.45": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "ok|sleep|0.60": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "ok|sleep|0.75": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "ok|sleep|0.90": {
+   "status": "final",
+   "found": [
+    "sleep"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "ok|prog|0.15": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|prog|0.30": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|prog|0.45": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|prog|0.60": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|prog|0.75": {
+   "status": "final",
+   "found": [
+    "prog"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|prog|0.90": {
+   "status": "final",
+   "found": [
+    "prog"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|fin|0.15": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|fin|0.30": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|fin|0.45": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|fin|0.60": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|fin|0.75": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|fin|0.90": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|fit|0.15": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "ok|fit|0.30": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "ok|fit|0.45": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "ok|fit|0.60": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "ok|fit|0.75": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "ok|fit|0.90": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "ok|uni|0.15": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|uni|0.30": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|uni|0.45": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|uni|0.60": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|uni|0.75": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|uni|0.90": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "ok|keyword|0.15": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "ok|keyword|0.30": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "ok|keyword|0.45": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "ok|keyword|0.60": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "ok|keyword|0.75": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "ok|keyword|0.90": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "ok|nomatch|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "ok|nomatch|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "ok|nomatch|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "ok|nomatch|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "ok|nomatch|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "ok|nomatch|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "tag_down|sleep|0.15": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "tag_down|sleep|0.30": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "tag_down|sleep|0.45": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "tag_down|sleep|0.60": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "tag_down|sleep|0.75": {
+   "status": "final",
+   "found": [
+    "sleep",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "tag_down|sleep|0.90": {
+   "status": "final",
+   "found": [
+    "sleep"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "sleep"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 1.0
+   },
+   "words": []
+  },
+  "tag_down|prog|0.15": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|prog|0.30": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|prog|0.45": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|prog|0.60": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|prog|0.75": {
+   "status": "final",
+   "found": [
+    "prog"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|prog|0.90": {
+   "status": "final",
+   "found": [
+    "prog"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|fin|0.15": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|fin|0.30": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|fin|0.45": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|fin|0.60": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|fin|0.75": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|fin|0.90": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|fit|0.15": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "tag_down|fit|0.30": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "tag_down|fit|0.45": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "tag_down|fit|0.60": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "tag_down|fit|0.75": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "tag_down|fit|0.90": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "tag_down|uni|0.15": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|uni|0.30": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|uni|0.45": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|uni|0.60": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|uni|0.75": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|uni|0.90": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0,
+    "sleep": 0.0
+   },
+   "words": []
+  },
+  "tag_down|keyword|0.15": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "tag_down|keyword|0.30": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "tag_down|keyword|0.45": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "tag_down|keyword|0.60": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "tag_down|keyword|0.75": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "tag_down|keyword|0.90": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0,
+    "sleep": 0.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "tag_down|nomatch|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "tag_down|nomatch|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "tag_down|nomatch|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "tag_down|nomatch|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "tag_down|nomatch|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "tag_down|nomatch|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0,
+    "sleep": -1.0
+   },
+   "words": []
+  },
+  "embed_down|sleep|0.15": {
+   "status": "final",
+   "found": [
+    "nap"
+   ],
+   "rank": null,
+   "right": false,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|sleep|0.30": {
+   "status": "final",
+   "found": [
+    "nap"
+   ],
+   "rank": null,
+   "right": false,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|sleep|0.45": {
+   "status": "final",
+   "found": [
+    "nap"
+   ],
+   "rank": null,
+   "right": false,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|sleep|0.60": {
+   "status": "final",
+   "found": [
+    "nap"
+   ],
+   "rank": null,
+   "right": false,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|sleep|0.75": {
+   "status": "final",
+   "found": [
+    "nap"
+   ],
+   "rank": null,
+   "right": false,
+   "again": [
+    "sleep",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|sleep|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [
+    "sleep"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|prog|0.15": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0
+   },
+   "words": []
+  },
+  "embed_down|prog|0.30": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai",
+    "nap"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0
+   },
+   "words": []
+  },
+  "embed_down|prog|0.45": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0
+   },
+   "words": []
+  },
+  "embed_down|prog|0.60": {
+   "status": "final",
+   "found": [
+    "prog",
+    "ai"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog",
+    "ai"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0
+   },
+   "words": []
+  },
+  "embed_down|prog|0.75": {
+   "status": "final",
+   "found": [
+    "prog"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0
+   },
+   "words": []
+  },
+  "embed_down|prog|0.90": {
+   "status": "final",
+   "found": [
+    "prog"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "prog"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.4472,
+    "ai": 0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 1.0
+   },
+   "words": []
+  },
+  "embed_down|fin|0.15": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|fin|0.30": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|fin|0.45": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|fin|0.60": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|fin|0.75": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|fin|0.90": {
+   "status": "final",
+   "found": [
+    "fin"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fin"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 1.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|fit|0.15": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "embed_down|fit|0.30": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "embed_down|fit|0.45": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "embed_down|fit|0.60": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "embed_down|fit|0.75": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "embed_down|fit|0.90": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 1.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": [
+    "fit"
+   ]
+  },
+  "embed_down|uni|0.15": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|uni|0.30": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|uni|0.45": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|uni|0.60": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|uni|0.75": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|uni|0.90": {
+   "status": "final",
+   "found": [
+    "uni"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "uni"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": 0.0,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 1.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|keyword|0.15": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "embed_down|keyword|0.30": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "embed_down|keyword|0.45": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "embed_down|keyword|0.60": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "embed_down|keyword|0.75": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "embed_down|keyword|0.90": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.4472,
+    "ai": -0.7071,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": -1.0
+   },
+   "words": [
+    "keyword"
+   ]
+  },
+  "embed_down|nomatch|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|nomatch|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|nomatch|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|nomatch|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|nomatch|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "embed_down|nomatch|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {
+    "keyword": 0.0,
+    "nap": -0.8944,
+    "ai": 0.0,
+    "fin": 0.0,
+    "fit": 0.0,
+    "uni": 0.0,
+    "prog": 0.0
+   },
+   "words": []
+  },
+  "query_down|sleep|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|sleep|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|sleep|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|sleep|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|sleep|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|sleep|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|prog|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|prog|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|prog|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|prog|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|prog|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|prog|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|fin|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|fin|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|fin|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|fin|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|fin|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|fin|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|fit|0.15": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "fit"
+   ]
+  },
+  "query_down|fit|0.30": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "fit"
+   ]
+  },
+  "query_down|fit|0.45": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "fit"
+   ]
+  },
+  "query_down|fit|0.60": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "fit"
+   ]
+  },
+  "query_down|fit|0.75": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "fit"
+   ]
+  },
+  "query_down|fit|0.90": {
+   "status": "final",
+   "found": [
+    "fit"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "fit"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "fit"
+   ]
+  },
+  "query_down|uni|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|uni|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|uni|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|uni|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|uni|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|uni|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": false,
+   "again": [],
+   "right_again": false,
+   "scores": {},
+   "words": []
+  },
+  "query_down|keyword|0.15": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "keyword"
+   ]
+  },
+  "query_down|keyword|0.30": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "keyword"
+   ]
+  },
+  "query_down|keyword|0.45": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "keyword"
+   ]
+  },
+  "query_down|keyword|0.60": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "keyword"
+   ]
+  },
+  "query_down|keyword|0.75": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "keyword"
+   ]
+  },
+  "query_down|keyword|0.90": {
+   "status": "final",
+   "found": [
+    "keyword"
+   ],
+   "rank": 1,
+   "right": true,
+   "again": [
+    "keyword"
+   ],
+   "right_again": true,
+   "scores": {},
+   "words": [
+    "keyword"
+   ]
+  },
+  "query_down|nomatch|0.15": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {},
+   "words": []
+  },
+  "query_down|nomatch|0.30": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {},
+   "words": []
+  },
+  "query_down|nomatch|0.45": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {},
+   "words": []
+  },
+  "query_down|nomatch|0.60": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {},
+   "words": []
+  },
+  "query_down|nomatch|0.75": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {},
+   "words": []
+  },
+  "query_down|nomatch|0.90": {
+   "status": "final",
+   "found": [],
+   "rank": null,
+   "right": true,
+   "again": [],
+   "right_again": true,
+   "scores": {},
+   "words": []
+  }
+ }
+}

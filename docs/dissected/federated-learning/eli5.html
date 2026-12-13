@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federated learning, explained simply</title>
+<meta name="description" content="Federated learning with privacy, in six pictures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<style>
+:root { --bg: #0c0c0b; --card: #151413; --ink: #f2ead8; --dim: #a59e8f; --line: rgba(242,234,216,.14);
+  --white: #fff; --orange: #ff8a3d; --blue: #6aa8ff; --green: #6ed69b; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); scrollbar-color: var(--dim) var(--bg); }
+body { margin: 0; font: 18px/1.5 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }
+::selection { background: var(--orange); color: #000; }
+a { color: var(--blue); text-underline-offset: 3px; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-size: 14px; color: var(--dim); }
+h1 { font: 380 clamp(34px, 5vw, 60px)/1.04 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--white); margin: 48px 0 12px; max-width: 16ch; }
+.sub { color: var(--dim); margin: 0 0 56px; font-size: 19px; }
+.pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 24px; display: flex; flex-direction: column; }
+figure svg { width: 100%; height: auto; aspect-ratio: 1 / .78; display: block; }
+figcaption { margin-top: 14px; font: 400 21px/1.3 "Fraunces", Georgia, serif; color: var(--white); }
+figcaption small { display: block; font: 15px/1.45 -apple-system, "Helvetica Neue", sans-serif; color: var(--dim); margin-top: 6px; }
+.n { color: var(--orange); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.wide svg { aspect-ratio: 1 / .6; }
+.knob { margin-top: 18px; }
+.knob label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 8px; }
+input[type=range] { width: 100%; accent-color: var(--orange); height: 30px; margin: 0; }
+.ticks { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
+.big { font: 380 64px/1 "Fraunces", Georgia, serif; color: var(--green); letter-spacing: -.02em; }
+.big.pending { color: var(--orange); font-size: 40px; font-style: italic; }
+.end { margin: 56px 0 72px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; color: var(--dim); font-size: 15px; }
+/* drawing styles */
+.s { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.thin { stroke-width: 1.2; opacity: .5; }
+.o { stroke: var(--orange); }
+.b { stroke: var(--blue); }
+.g { stroke: var(--green); }
+.f { fill: var(--ink); stroke: none; }
+.fo { fill: var(--orange); stroke: none; }
+.fg { fill: var(--green); stroke: none; }
+.fb { fill: var(--blue); stroke: none; }
+.lbl { fill: var(--dim); font: 13px -apple-system, sans-serif; text-anchor: middle; }
+.travel { stroke-dasharray: 3 9; animation: go 1.6s linear infinite; }
+@keyframes go { to { stroke-dashoffset: -24; } }
+@media (max-width: 900px) { .pics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .pics { grid-template-columns: minmax(0, 1fr); } h1 { margin-top: 24px; } }
+@media (prefers-reduced-motion: reduce) { .travel { animation: none; } }
+</style>
+</head>
+<body><a href="../../federated-learning.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <nav class="top" aria-label="Pages"><span>Federated learning, explained simply</span><span><a href="storyboard.html">Storyboard</a> · <a href="index.html">Full diagram and numbers</a></span></nav>
+
+  <h1>How 20 companies learn together without sharing secrets</h1>
+  <p class="sub">Six pictures. No maths.</p>
+
+  <main class="pics">
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="Twenty houses, each with a locked box of data">
+        <g id="houses"></g>
+      </svg>
+      <figcaption><span class="n">1</span>20 companies, each with its own logs.<small>Nobody wants to hand their network traffic to anyone else.</small></figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A house with a brain inside and a circular arrow">
+        <path class="s" d="M70 120 L150 56 L230 120 V200 H70 Z"/>
+        <circle class="s o" cx="150" cy="148" r="30"/>
+        <circle class="fo" cx="150" cy="148" r="8"/>
+        <path class="s o" d="M150 104 a44 44 0 1 1 -40 26"/>
+        <path class="s o" d="M104 120 l6 11 l11 -5"/>
+        <text class="lbl" x="150" y="226">practise × 5</text>
+      </svg>
+      <figcaption><span class="n">2</span>Each one practises at home.<small>A copy of the detector learns from that company's traffic only.</small></figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A sharp dot turning into a blurred dot">
+        <defs><filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+        <circle class="fo" cx="80" cy="110" r="30"/>
+        <path class="s" d="M126 110 H170"/><path class="s" d="M160 100 l10 10 l-10 10"/>
+        <circle class="fo" cx="225" cy="110" r="30" filter="url(#bl)"/>
+        <text class="lbl" x="80" y="178">what it learned</text>
+        <text class="lbl" x="225" y="178">what it shares</text>
+      </svg>
+      <figcaption><span class="n">3</span>Before sharing, add a little blur.<small>So nobody can work backwards to one person's traffic.</small></figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="Lines from four houses meeting at one server">
+        <g id="spokes"></g>
+        <rect class="s g" x="124" y="91" width="52" height="52" rx="8"/>
+        <path class="s g" d="M136 108 H164 M136 117 H164 M136 126 H156"/>
+      </svg>
+      <figcaption><span class="n">4</span>Only the blurred lessons travel.<small>A server blends them into one shared detector. The data never moves.</small></figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A loop arrow around the number 150">
+        <circle class="s thin" cx="150" cy="112" r="78"/>
+        <path class="s b" d="M150 34 a78 78 0 1 1 -74 54"/>
+        <path class="s b" d="M70 76 l6 14 l14 -6"/>
+        <text x="150" y="124" text-anchor="middle" style="font: 400 44px Fraunces, Georgia, serif; fill: var(--white)">150</text>
+        <text class="lbl" x="150" y="148">rounds</text>
+      </svg>
+      <figcaption><span class="n">5</span>Repeat. A lot.<small>The shared detector goes back out, and everyone practises again.</small></figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A shield and a target, joined">
+        <path class="s" d="M80 60 L120 46 L160 60 V104 C160 132 140 148 120 156 C100 148 80 132 80 104 Z"/>
+        <path class="s g" d="M104 100 l12 12 l22 -24"/>
+        <circle class="s o" cx="212" cy="104" r="40"/><circle class="s o" cx="212" cy="104" r="24"/><circle class="fo" cx="212" cy="104" r="7"/>
+        <text class="lbl" x="120" y="194">privacy</text>
+        <text class="lbl" x="212" y="194">accuracy</text>
+      </svg>
+      <figcaption><span class="n">6</span>The catch: privacy and accuracy pull apart.<small>Adding blur hides people better, but the detector gets a little less sharp.</small></figcaption>
+    </figure>
+
+    <figure class="wide">
+      <div>
+        <svg viewBox="0 0 400 240" role="img" aria-label="A dot that gets blurrier as privacy goes up" id="demo">
+          <defs><filter id="dbl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur id="dblv" stdDeviation="0"/></filter></defs>
+          <g filter="url(#dbl)"><circle class="fo" cx="200" cy="120" r="46"/><circle class="f" cx="200" cy="120" r="10"/></g>
+        </svg>
+      </div>
+      <div>
+        <figcaption style="margin-top:0">Try it: how much blur?<small>This is the real result from the project's runs.</small></figcaption>
+        <div class="knob">
+          <label for="eps">Privacy</label>
+          <input type="range" id="eps" min="0" max="4" step="1" value="0" aria-valuetext="off">
+          <div class="ticks" aria-hidden="true"><span>off</span><span>low</span><span>medium</span><span>high</span><span>max</span></div>
+        </div>
+        <p style="margin:22px 0 4px;color:var(--dim);font-size:15px">The detector labels traffic correctly</p>
+        <div class="big" id="acc" aria-live="polite">89.3%</div>
+        <p id="note" style="margin:8px 0 0;color:var(--dim);font-size:15px">of the time, with no privacy blur.</p>
+      </div>
+    </figure>
+  </main>
+
+  <footer class="end">
+    <span>Data: UNSW-NB15 network traffic. Model trained with FedAvg.</span>
+    <a href="index.html">See the full diagram, every setting and the code</a>
+  </footer>
+</div>
+<script>
+// houses grid
+let h = "";
+for (let i = 0; i < 20; i++) {
+  const x = 20 + (i % 5) * 54, y = 22 + Math.floor(i / 5) * 52;
+  h += `<path class="s" d="M${x} ${y + 16} L${x + 20} ${y} L${x + 40} ${y + 16} V${y + 40} H${x} Z"/><rect class="fb" x="${x + 14}" y="${y + 22}" width="12" height="10" rx="2"/>`;
+}
+document.getElementById("houses").innerHTML = h;
+// spokes
+let sp = "";
+[[40, 40], [260, 40], [40, 194], [260, 194]].forEach(([x, y]) => {
+  sp += `<path class="s o travel" d="M${x} ${y} L150 117"/><path class="s" d="M${x - 16} ${y + 6} L${x} ${y - 8} L${x + 16} ${y + 6} V${y + 22} H${x - 16} Z"/>`;
+});
+document.getElementById("spokes").innerHTML = sp;
+// demo: real numbers from data.json, ε = none, 10, 1, 0.5, 0.1
+const EPS = ["inf", "10", "1", "0.5", "0.1"], WORDS = ["off", "low", "medium", "high", "max"];
+let DATA = null;
+fetch("data.json").then((r) => r.json()).then((d) => { DATA = d; show(); }).catch(() => {});
+const eps = document.getElementById("eps");
+function show() {
+  const i = +eps.value;
+  document.getElementById("dblv").setAttribute("stdDeviation", [0, 4, 9, 13, 18][i]);
+  eps.setAttribute("aria-valuetext", WORDS[i]);
+  const r = DATA && DATA.runs[`FedAvg|${EPS[i]}|iid`];
+  const acc = document.getElementById("acc"), note = document.getElementById("note");
+  if (r && r.status === "final") {
+    acc.textContent = r.accuracy.toFixed(1) + "%"; acc.classList.remove("pending");
+    note.textContent = i ? `of the time, with ${WORDS[i]} privacy blur (ε = ${EPS[i]} per round).` : "of the time, with no privacy blur.";
+  } else {
+    acc.textContent = "being re-run"; acc.classList.add("pending");
+    note.textContent = `The ${WORDS[i]} privacy run (ε = ${EPS[i]}) is being redone. Its number lands here when it finishes.`;
+  }
+}
+eps.addEventListener("input", show);
+</script>
+</body>
+</html>

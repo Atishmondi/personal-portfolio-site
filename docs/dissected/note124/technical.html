@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note124, Dissected: the technical version</title>
+<meta name="description" content="How Note124 saves a Discord message and finds it again by meaning: the full diagram, every constant, the formulas and the lines of code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body><a href="../../note124.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<a class="skip" href="#text-version">Skip to the text version</a>
+<header>
+  <nav class="modebar" aria-label="Pages"><a class="eli5-link" href="eli5.html">Explain it in 6 pictures</a><a class="modebtn" href="index.html">Show the simple version</a></nav>
+  <h1>Finding a note when you've forgotten what you wrote</h1>
+  <p class="lede">Note124 is a Discord bot that saves what you send it and finds it again later. This page follows one sleep note from the message to the search result. Pick a question, switch off a piece of the AI, or move the cut-off, and the diagram shows what the bot's real code returns.</p>
+</header>
+<main>
+  <form class="controls" onsubmit="return false">
+    <fieldset><legend>Question you ask</legend><div class="seg" id="q"></div></fieldset>
+    <fieldset><legend>What's down</legend><div class="seg" id="fail"></div></fieldset>
+    <fieldset><legend><label for="cut">Meaning cut-off</label> <span class="hint">the bot ships with 0.15; the others are what-ifs</span></legend>
+      <input type="range" id="cut" min="0" max="5" step="1" value="0"><div class="ticks" id="cut-ticks" aria-hidden="true"></div></fieldset>
+  </form>
+  <div class="try"><span>Try:</span>
+    <button type="button" data-try="query_down|sleep|0|words">words alone miss it</button>
+    <button type="button" data-try="embed_down|sleep|0|embed">the note that lost its numbers</button>
+    <button type="button" data-try="ok|prog|0|meaning">a nap note in a Python search</button>
+    <button type="button" data-try="ok|keyword|0|words">a rare word only word search finds</button>
+  </div>
+  <p class="note" id="combo-note" aria-live="polite"></p>
+
+  <figure class="sheet">
+    <svg id="diagram" viewBox="0 0 1200 470" role="group" aria-label="Note124: saving a note, then finding it again">
+      <defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f2ead8"/></marker>
+        <marker id="arr-loop" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#a59e8f"/></marker></defs>
+
+      <g class="dim">
+        <line x1="20" y1="24" x2="590" y2="24"/><line x1="20" y1="18" x2="20" y2="30"/><line x1="590" y1="18" x2="590" y2="30"/><text x="305" y="16">SAVE: capture_text()</text>
+        <line x1="640" y1="24" x2="1185" y2="24"/><line x1="640" y1="18" x2="640" y2="30"/><line x1="1185" y1="18" x2="1185" y2="30"/><text x="912" y="16">FIND: search_notes()</text>
+      </g>
+      <text class="pf lane left" x="20" y="24">Saving a note</text><text class="pf lane left" x="640" y="24">Finding it again</text>
+
+      <g class="flow">
+        <path d="M170 205H192V115H213" marker-end="url(#arr)"/><path d="M192 205V280H213" marker-end="url(#arr)"/>
+        <path d="M380 115H402V170H423" marker-end="url(#arr)"/><path d="M380 280H402V230H423" marker-end="url(#arr)"/>
+        <path d="M790 100H848" marker-end="url(#arr)"/><path d="M820 100V285H848" marker-end="url(#arr)"/><path d="M590 240H820"/><circle cx="820" cy="240" r="3.5"/><circle cx="820" cy="100" r="3.5"/>
+        <path d="M1010 115H1028V170H1043" marker-end="url(#arr)"/><path d="M1010 285H1028V230H1043" marker-end="url(#arr)"/>
+        <path class="loop" d="M1115 290V425H507V303" marker-end="url(#arr-loop)"/>
+      </g>
+      <text class="ann" x="715" y="232">YOUR NOTES ONLY</text>
+      <text class="ann" id="loop-note" x="811" y="416">AFTER EACH SEARCH: EMBED UP TO 3 NOTES THAT HAVE NO VECTOR</text>
+      <text class="pf" id="loop-plain" x="811" y="415">after each search, up to 3 notes missing numbers get them</text>
+
+      <g class="part" data-part="message" transform="translate(20 130)">
+        <rect width="150" height="150"/><circle class="no" r="11"/><text class="no" y="4">1</text>
+        <text class="t" x="75" y="28">MESSAGE</text><text class="s" x="75" y="56">DM, @mention or !note</text><text class="s" x="75" y="78">12,000 characters max</text><text class="s hl" x="75" y="108">perform_capture()</text><text class="s" x="75" y="132">one per note</text>
+        <g class="ico"><path d="M50 22h50v32H72l-10 10v-10H50z"/><path class="acc" d="M60 33h30M60 43h20"/></g><text class="pn" x="75" y="92">You send a note</text><text class="pf" x="75" y="116">“Went to bed</text><text class="pf" x="75" y="134">at 10pm…”</text>
+      </g>
+
+      <g class="part dp" data-part="ai" transform="translate(215 50)">
+        <rect width="165" height="130"/><circle class="no" r="11"/><text class="no" y="4">2</text>
+        <text class="t" x="82" y="26">AI LABEL</text><text class="s" x="82" y="50">gemini-3.6-flash</text><text class="s" x="82" y="70">1 call → JSON, 5 tags max</text><text class="s hl" id="ai-out" x="82" y="94"></text>
+        <text class="s off-label" x="82" y="118">down: saved anyway</text>
+        <g class="ico"><path d="M58 24h28l18 14-18 14H58z"/><circle class="solid" cx="67" cy="38" r="3"/></g><text class="pn" x="82" y="76">AI adds a label</text><text class="pf" id="ai-plain" x="82" y="97"></text>
+      </g>
+
+      <g class="part dp" data-part="embed" transform="translate(215 215)">
+        <rect width="165" height="130"/><circle class="no" r="11"/><text class="no" y="4">3</text>
+        <text class="t" x="82" y="26">EMBEDDING</text><text class="s" x="82" y="50">gemini-embedding-001</text><text class="s" x="82" y="70">text[:8000] → vector</text><text class="s hl" id="emb-out" x="82" y="94"></text>
+        <text class="s off-label" x="82" y="118">down: saved anyway</text>
+        <g class="ico"><path d="M60 16v38h46"/><circle class="solid" cx="74" cy="40" r="3.5"/><circle class="solid" cx="81" cy="34" r="3.5"/><circle cx="97" cy="24" r="3.5"/></g><text class="pn" x="82" y="76">Meaning → numbers</text><text class="pf" id="emb-plain" x="82" y="97"></text>
+      </g>
+
+      <g class="part" data-part="db" transform="translate(425 100)">
+        <rect width="165" height="200"/><circle class="no" r="11"/><text class="no" y="4">4</text>
+        <text class="t" x="82" y="28">NOTES TABLE</text><text class="s" x="82" y="56">SQLite, one row per note</text><text class="s" x="82" y="80">original text always kept</text><text class="s hl" id="db-vec" x="82" y="112"></text><text class="s" x="82" y="142">“Saved” only after</text><text class="s" x="82" y="160">a real row id exists</text>
+        <g class="ico"><path d="M56 26h52v44H56zM66 26v44"/><path class="acc" d="M76 38h22M76 48h22M76 58h14"/></g><text class="pn" x="82" y="100">The notebook</text><text class="pf" x="82" y="126">keeps your own words</text><text class="pf" id="db-plain" x="82" y="148"></text>
+      </g>
+
+      <g class="part" data-part="question" transform="translate(640 50)">
+        <rect width="150" height="130"/><circle class="no" r="11"/><text class="no" y="4">5</text>
+        <text class="t" x="75" y="26">QUESTION</text><text class="s" x="75" y="50">/note search</text>
+        <g class="ico"><circle cx="72" cy="32" r="13"/><path d="M82 42l10 10"/></g><text class="pn" x="75" y="76">You ask later</text>
+        <text class="q" id="q1" x="75" y="98"></text><text class="q" id="q2" x="75" y="117"></text>
+      </g>
+
+      <g class="part dp" data-part="meaning" transform="translate(850 50)">
+        <rect width="160" height="130"/><circle class="no" r="11"/><text class="no" y="4">6</text>
+        <text class="t" x="80" y="26">MEANING SEARCH</text><text class="s" x="80" y="50">cosine(question, note)</text><text class="s hl" id="m-cut" x="80" y="74"></text><text class="s" id="m-n" x="80" y="97"></text>
+        <text class="s off-label" x="80" y="118">down: words only</text>
+        <g class="ico"><circle cx="80" cy="34" r="20"/><circle class="solid" cx="80" cy="34" r="3.5"/><circle cx="89" cy="27" r="3"/><circle cx="112" cy="20" r="3"/></g><text class="pn" x="80" y="77">Compare meaning</text><text class="pf" id="m-plain" x="80" y="97"></text>
+      </g>
+
+      <g class="part" data-part="words" transform="translate(850 225)">
+        <rect width="160" height="120"/><circle class="no" r="11"/><text class="no" y="4">7</text>
+        <text class="t" x="80" y="26">WORD SEARCH</text><text class="s" x="80" y="50">LIKE '%whole phrase%'</text><text class="s" x="80" y="70">5 text columns</text><text class="s hl" id="w-n" x="80" y="98"></text>
+        <g class="ico"><path d="M58 20h44M58 34h44M58 48h28"/><path class="acc" d="M72 34h18"/></g><text class="pn" x="80" y="78">Match exact words</text><text class="pf" id="w-plain" x="80" y="100"></text>
+      </g>
+
+      <g class="part" data-part="answer" transform="translate(1045 110)">
+        <rect width="140" height="180"/><circle class="no" r="11"/><text class="no" y="4">8</text>
+        <text class="t" x="70" y="28">ANSWER</text><text class="s" x="70" y="52">meaning, then words</text><text class="pn" x="70" y="40">Notes back</text>
+        <text class="big" id="res-big" x="70" y="94"></text><text class="s" id="res-sub" x="70" y="124"></text><text class="s hl" id="res-ok" x="70" y="154"></text>
+        <text class="pf" id="res-plain" x="70" y="124"></text><text class="pf" id="res-ok-plain" x="70" y="152"></text>
+      </g>
+
+      <g class="titleblock" transform="translate(20 435)"><rect width="300" height="26"/><text x="10" y="17">NOTE124, ONE NOTE, SAVED AND FOUND</text></g>
+    </svg>
+    <figcaption>Parts 2 and 3 are separate Gemini calls, and either can fail without losing the note. A failed part turns dashed. The grey line is the repair: once embedding works again, a search also embeds up to 3 notes that have no vector, so the next search can find them.</figcaption>
+  </figure>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <div class="panels">
+    <section class="readout" aria-labelledby="ro-h">
+      <h2 id="ro-h">What comes back</h2>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <ol id="found"></ol>
+      <div class="stats">
+        <div><span class="k">This question</span><span class="v" id="r-this"></span></div>
+        <div><span class="k">All 7 questions, right note first</span><span class="v" id="r-all"></span></div>
+      </div>
+      <svg id="chart" viewBox="0 0 440 290" role="img" aria-labelledby="chart-t"></svg>
+      <p class="fine" id="chart-note"></p>
+    </section>
+    <section class="detail" id="detail" aria-labelledby="d-title" tabindex="-1">
+      <h2 id="d-title"></h2>
+      <p id="d-spec"></p>
+      <h3>Formula</h3><pre id="d-formula"></pre>
+      <h3>Implemented in</h3><ul id="d-refs"></ul>
+    </section>
+  </div>
+
+  <section class="textver" aria-labelledby="cc-h"><h2 id="cc-h">What the runs show, and what they don't</h2><ul id="concl"></ul></section>
+
+  <section id="text-version" class="textver" aria-labelledby="tv-h">
+    <h2 id="tv-h">Text version</h2>
+    <p>The same content as the diagram, as a list, for the settings chosen above.</p>
+    <ol id="tv-steps"></ol>
+    <h3>Every question, with the bot's own cut-off of 0.15</h3>
+    <div class="tablewrap"><table id="tv-table"><caption>First search, then the same search again. Only a lost vector changes between the two.</caption></table></div>
+  </section>
+</main>
+<footer><p>Numbers come from <code>data.json</code>, which <code>build_data.py</code> makes by running the project's code on its own search test set. Code links point to commit <span id="commit"></span>.</p></footer>
+<noscript><p class="note">This page needs JavaScript for the interactive diagram.</p></noscript>
+<script src="diagram.js?v=1"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucometer, explained simply</title>
+<meta name="description" content="Six pictures that explain how the Glucometer app guesses the next 30 minutes of blood sugar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<style>
+:root { --bg: #0c0c0b; --card: #151413; --ink: #f2ead8; --dim: #a59e8f; --line: rgba(242,234,216,.14);
+  --white: #fff; --orange: #ff8a3d; --blue: #6aa8ff; --green: #6ed69b; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); scrollbar-color: var(--dim) var(--bg); }
+body { margin: 0; font: 18px/1.5 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }
+::selection { background: var(--orange); color: #000; }
+a { color: var(--blue); text-underline-offset: 3px; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-size: 14px; color: var(--dim); }
+h1 { font: 380 clamp(34px, 5vw, 60px)/1.04 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--white); margin: 48px 0 12px; max-width: 16ch; }
+.sub { color: var(--dim); margin: 0 0 56px; font-size: 19px; }
+.pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 24px; display: flex; flex-direction: column; }
+figure svg { width: 100%; height: auto; aspect-ratio: 1 / .78; display: block; }
+figcaption { margin-top: 14px; font: 400 21px/1.3 "Fraunces", Georgia, serif; color: var(--white); }
+figcaption small { display: block; font: 15px/1.45 -apple-system, "Helvetica Neue", sans-serif; color: var(--dim); margin-top: 6px; }
+.n { color: var(--orange); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.wide svg { aspect-ratio: 1 / .6; }
+.knob { margin-top: 18px; }
+.knob label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 8px; }
+input[type=range] { width: 100%; accent-color: var(--orange); height: 30px; margin: 0; }
+.ticks { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
+.big { font: 380 64px/1 "Fraunces", Georgia, serif; color: var(--green); letter-spacing: -.02em; }
+.big.pending { color: var(--orange); font-size: 40px; font-style: italic; }
+.end { margin: 56px 0 72px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; color: var(--dim); font-size: 15px; }
+/* drawing styles */
+.s { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.thin { stroke-width: 1.2; opacity: .5; }
+.o { stroke: var(--orange); }
+.b { stroke: var(--blue); }
+.g { stroke: var(--green); }
+.f { fill: var(--ink); stroke: none; }
+.fo { fill: var(--orange); stroke: none; }
+.fg { fill: var(--green); stroke: none; }
+.fb { fill: var(--blue); stroke: none; }
+.lbl { fill: var(--dim); font: 13px -apple-system, sans-serif; text-anchor: middle; }
+.travel { stroke-dasharray: 3 9; animation: go 1.6s linear infinite; }
+@keyframes go { to { stroke-dashoffset: -24; } }
+@media (max-width: 900px) { .pics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .pics { grid-template-columns: minmax(0, 1fr); } h1 { margin-top: 24px; } }
+@media (prefers-reduced-motion: reduce) { .travel { animation: none; } }
+</style>
+</head>
+<body><a href="../../glucometer.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <nav class="top" aria-label="Pages"><span>Glucometer, explained simply</span><span><a href="storyboard.html">Storyboard</a> · <a href="technical.html">Technical version</a></span></nav>
+  <h1>How an app guesses your next half hour of blood sugar</h1>
+  <p class="sub">Six pictures. No maths.</p>
+
+  <div class="pics">
+    <figure><svg viewBox="0 0 300 234" role="img" aria-label="A sheet of paper with a wavy line, a fork and a drop">
+      <path class="s" d="M70 20h110l40 40v150H70z"/><path class="s" d="M180 20v40h40"/><path class="s b" d="M90 110l25-20 25 15 25-30 30 20"/>
+      <path class="s o" d="M96 150v34M90 150v12c0 6 12 6 12 0v-12"/><path class="s g" d="M190 150c-8 12-12 18-12 24a12 12 0 0 0 24 0c0-6-4-12-12-24z"/></svg>
+      <figcaption><span class="n">1</span>Start with a diary<small>A file of blood-sugar readings, meals and insulin doses, each with its time.</small></figcaption></figure>
+
+    <figure><svg viewBox="0 0 300 234" role="img" aria-label="Dots on a ruler, a gap bridged by a line">
+      <path class="s thin" d="M30 180h240"/><g id="ruler"></g><path class="s o" d="M130 110L190 80"/></svg>
+      <figcaption><span class="n">2</span>Tidy it into slots<small>One slot every five minutes. A missing reading gets a straight line between its neighbours.</small></figcaption></figure>
+
+    <figure><svg viewBox="0 0 300 234" role="img" aria-label="A clock with the last two hours shaded">
+      <circle class="s" cx="150" cy="117" r="80"/><path class="fo" d="M150 117V37A80 80 0 0 1 219 77z" opacity=".55"/><path class="s" d="M150 117V64M150 117l32 19"/></svg>
+      <figcaption><span class="n">3</span>Keep the last two hours<small>Just the newest 24 readings go in. Older ones are ignored.</small></figcaption></figure>
+
+    <figure><svg viewBox="0 0 300 234" role="img" aria-label="Twelve dots all connected to each other">
+      <g id="attn"></g></svg>
+      <figcaption><span class="n">4</span>Compare everything with everything<small>The guesser checks how each reading relates to every other one, like "sugar rose after that meal".</small></figcaption></figure>
+
+    <figure><svg viewBox="0 0 300 234" role="img" aria-label="A blue line that continues as six orange dots">
+      <path class="s b" d="M20 150l20-10 20-14 20-8 20 2 20 10 20 6"/><g id="future"></g><path class="s thin" d="M160 40v150"/></svg>
+      <figcaption><span class="n">5</span>Six guesses come out<small>One every five minutes, for the next half hour, drawn after the real line.</small></figcaption></figure>
+
+    <figure><svg viewBox="0 0 300 234" role="img" aria-label="A big box and a small box balanced level">
+      <path class="s" d="M150 50v130M70 90h160"/><rect class="s o" x="44" y="100" width="56" height="56"/><rect class="s b" x="212" y="120" width="28" height="28"/><path class="s" d="M120 190h60"/></svg>
+      <figcaption><span class="n">6</span>Small ties with big<small>A much smaller guesser was just as accurate as the big one.</small></figcaption></figure>
+
+    <figure class="wide">
+      <svg viewBox="0 0 400 240" role="img" aria-labelledby="try-t"><title id="try-t">The example's last two hours, with a bar the size of a typical miss</title><g id="trysvg"></g></svg>
+      <div>
+        <figcaption><span class="n">Try it</span>How far off is a guess?<small>The blue line is two hours of made-up readings. The orange bar shows how big a typical miss is, measured on a real patient's data the model never trained on. Pick a guesser.</small></figcaption>
+        <div class="knob">
+          <label for="mdl">Guesser</label>
+          <input type="range" id="mdl" min="0" max="1" step="1" value="0" aria-valuetext="big (Transformer)">
+          <div class="ticks" aria-hidden="true"><span>big (Transformer)</span><span>small (LSTM)</span></div>
+        </div>
+        <p class="big" id="res" aria-live="polite">—</p>
+        <p id="resnote" style="color:var(--dim);font-size:15px;margin:6px 0 0"></p>
+      </div>
+    </figure>
+  </div>
+
+  <footer class="end"><span>Trained on one real patient (OhioT1DM). Not for treatment or insulin decisions.</span><a href="technical.html">Every formula and line of code</a></footer>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+let r = "";
+[150, 140, 130, null, null, 100, 95, 100].forEach((v, i) => { if (v) r += `<circle class="fb" cx="${40 + i * 30}" cy="${v}" r="6"/>`; r += `<path class="s thin" d="M${40 + i * 30} 174v12"/>`; });
+$("#ruler").innerHTML = r;
+let a = "";
+const pts = Array.from({ length: 12 }, (_, i) => [150 + 85 * Math.cos((i / 12) * 2 * Math.PI), 117 + 85 * Math.sin((i / 12) * 2 * Math.PI)]);
+pts.forEach(([x, y], i) => { pts.slice(i + 1).forEach(([u, v]) => (a += `<path class="s thin" d="M${x} ${y}L${u} ${v}"/>`)); a += `<circle class="fo" cx="${x}" cy="${y}" r="5"/>`; });
+$("#attn").innerHTML = a;
+$("#future").innerHTML = [0, 1, 2, 3, 4, 5].map((i) => `<circle class="fo" cx="${176 + i * 20}" cy="${150 - i * 7}" r="5"/>`).join("");
+
+const MODELS = ["transformer", "lstm"], NAMES = ["big (Transformer)", "small (LSTM)"];
+fetch("data.json").then((x) => x.json()).then((D) => {
+  const g = D.example.glucose_level.slice(-24).map((e) => e[1]);
+  const lo = Math.min(...g) - 30, hi = Math.max(...g) + 30;
+  const x = (i) => 30 + i * 12, y = (v) => 20 + ((hi - v) * 190) / (hi - lo);
+  function draw(i) {
+    const run = D.runs[`${MODELS[i]}|all`], ok = run && run.status === "final";
+    const last = g[g.length - 1], e = ok ? run.mae_mgdl : 0;
+    $("#trysvg").innerHTML = `<path class="s thin" d="M30 214H390"/><polyline class="s b" points="${g.map((v, k) => `${x(k)},${y(v)}`).join(" ")}"/>` +
+      (ok ? `<rect class="fo" x="${x(23) + 14}" y="${y(last + e)}" width="12" height="${y(last - e) - y(last + e)}" rx="3" opacity=".8"/><text class="lbl" x="${x(23) + 20}" y="${y(last + e) - 8}">±${e.toFixed(0)}</text>` : "") +
+      `<text class="lbl" x="40" y="232" style="text-anchor:start">2 hours ago</text><text class="lbl" x="${x(23)}" y="232">now</text>`;
+    $("#res").textContent = ok ? `±${run.mae_mgdl.toFixed(1)} mg/dL` : "rerun pending";
+    $("#res").classList.toggle("pending", !ok);
+    $("#resnote").textContent = ok ? `typical miss for the ${NAMES[i]} guesser, over the next 30 minutes.` : "";
+  }
+  $("#mdl").addEventListener("input", (ev) => { const i = +ev.target.value; ev.target.setAttribute("aria-valuetext", NAMES[i]); draw(i); });
+  draw(0);
+}).catch(() => { $("#res").textContent = "Could not load data.json"; });
+</script>
+</body>
+</html>

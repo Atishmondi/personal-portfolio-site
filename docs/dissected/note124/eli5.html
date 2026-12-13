@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note124 in 6 pictures</title>
+<meta name="description" content="Six drawings that explain how the Note124 bot saves a note and finds it again by meaning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<style>
+:root { --bg: #0c0c0b; --card: #151413; --ink: #f2ead8; --dim: #a59e8f; --line: rgba(242,234,216,.14);
+  --white: #fff; --orange: #ff8a3d; --blue: #6aa8ff; --green: #6ed69b; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); scrollbar-color: var(--dim) var(--bg); }
+body { margin: 0; font: 18px/1.5 -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }
+::selection { background: var(--orange); color: #000; }
+a { color: var(--blue); text-underline-offset: 3px; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-size: 14px; color: var(--dim); }
+h1 { font: 380 clamp(34px, 5vw, 60px)/1.04 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--white); margin: 48px 0 12px; max-width: 16ch; }
+.sub { color: var(--dim); margin: 0 0 56px; font-size: 19px; }
+.pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 24px; display: flex; flex-direction: column; }
+figure svg { width: 100%; height: auto; aspect-ratio: 1 / .78; display: block; }
+figcaption { margin-top: 14px; font: 400 21px/1.3 "Fraunces", Georgia, serif; color: var(--white); }
+figcaption small { display: block; font: 15px/1.45 -apple-system, "Helvetica Neue", sans-serif; color: var(--dim); margin-top: 6px; }
+.n { color: var(--orange); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.wide svg { aspect-ratio: 1 / .6; }
+.knob { margin-top: 18px; }
+.knob label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 8px; }
+input[type=range] { width: 100%; accent-color: var(--orange); height: 30px; margin: 0; }
+.ticks { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); }
+.big { font: 380 64px/1 "Fraunces", Georgia, serif; color: var(--green); letter-spacing: -.02em; }
+.big.pending { color: var(--orange); font-size: 40px; font-style: italic; }
+.end { margin: 56px 0 72px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; color: var(--dim); font-size: 15px; }
+/* drawing styles */
+.s { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.thin { stroke-width: 1.2; opacity: .5; }
+.o { stroke: var(--orange); }
+.b { stroke: var(--blue); }
+.g { stroke: var(--green); }
+.f { fill: var(--ink); stroke: none; }
+.fo { fill: var(--orange); stroke: none; }
+.fg { fill: var(--green); stroke: none; }
+.fb { fill: var(--blue); stroke: none; }
+.lbl { fill: var(--dim); font: 13px -apple-system, sans-serif; text-anchor: middle; }
+@media (max-width: 900px) { .pics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .pics { grid-template-columns: minmax(0, 1fr); } h1 { margin-top: 24px; } }
+</style>
+</head>
+<body><a href="../../note124.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <nav class="top" aria-label="Pages"><a href="index.html">The storyboard</a><a href="technical.html">The technical version</a></nav>
+  <h1>Finding a note you can’t quite remember</h1>
+  <main class="pics">
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A speech bubble with a moon in it"><path class="s" d="M50 40h200v110H130l-36 34v-34H50z"/><path class="s o" d="M166 66a30 30 0 1 0 22 52a34 34 0 0 1-22-52z"/><path class="s thin" d="M76 80h44M76 100h36M76 120h44"/></svg>
+      <figcaption><span class="n">1 </span>You tell the bot something.<small>A message on Discord. That’s all you do.</small></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A label with a tag, and dots placed close together or far apart"><path class="s" d="M26 70h66l34 34-34 34H26z"/><circle class="fo" cx="46" cy="104" r="6"/><text class="lbl" x="76" y="170">a label</text><path class="s" d="M166 50v100h108"/><circle class="fo" cx="192" cy="118" r="7"/><circle class="fo" cx="210" cy="102" r="7"/><circle class="fb" cx="254" cy="66" r="7"/><text class="lbl" x="220" y="176">a place on a map</text></svg>
+      <figcaption><span class="n">2 </span>AI gives it a label and a place on a map.<small>Notes about similar things land near each other.</small></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A notebook with a tick, and a plug that came loose"><rect class="s" x="40" y="44" width="110" height="140" rx="8"/><path class="s" d="M62 44v140"/><path class="s g" d="M82 112l16 16 32-36"/><path class="s o" d="M186 114h26M212 98v32h14a16 16 0 0 0 0-32zM262 104h-14M262 124h-14M262 92v44"/><text class="lbl" x="224" y="172">AI is down</text></svg>
+      <figcaption><span class="n">3 </span>AI down? It’s still saved.<small>Your own words are always kept. Missing pieces get filled in later.</small></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="Two different words that do not fit together"><rect class="s b" x="28" y="54" width="112" height="46" rx="8"/><text class="lbl" x="84" y="83">sleeping</text><rect class="s" x="160" y="126" width="112" height="46" rx="8"/><text class="lbl" x="216" y="155">slumber</text><path class="s o" d="M138 102l24 22M162 102l-24 22"/></svg>
+      <figcaption><span class="n">4 </span>Later, you ask in other words.<small>You wrote “slumber”, you search “sleeping”. Exact words don’t match.</small></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A circle around a question, with two notes inside and others far away"><circle class="s b" cx="130" cy="112" r="62"/><circle class="fb" cx="130" cy="112" r="7"/><circle class="fo" cx="142" cy="102" r="8"/><circle class="fo" cx="158" cy="134" r="8"/><circle class="s thin" cx="232" cy="60" r="8"/><circle class="s thin" cx="252" cy="150" r="8"/><circle class="s thin" cx="36" cy="46" r="8"/><text class="lbl" x="130" y="206">near = similar</text></svg>
+      <figcaption><span class="n">5 </span>So it looks for what’s near.<small>The question gets a place on the map too. The closest notes come back.</small></figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 234" role="img" aria-label="A wide circle and a narrow circle around the same question"><circle class="s thin" cx="150" cy="110" r="84"/><circle class="s o" cx="150" cy="110" r="38"/><circle class="fb" cx="150" cy="110" r="6"/><circle class="fo" cx="166" cy="92" r="7"/><circle class="f" cx="92" cy="88" r="7"/><circle class="f" cx="202" cy="152" r="7"/><text class="lbl" x="150" y="222">loose or strict?</text></svg>
+      <figcaption><span class="n">6 </span>Too loose, and odd notes slip in.<small>A nap note turns up in a Python search. Too strict, and good ones go missing.</small></figcaption>
+    </figure>
+
+    <figure class="wide">
+      <svg viewBox="0 0 300 180" role="img" aria-label="Notes around the question “python learning”; the circle is the cut-off" id="map"></svg>
+      <div>
+        <figcaption>Try it: how strict should the bot be?<small>You ask about “python learning”. Notes inside the circle come back.</small></figcaption>
+        <div class="knob">
+          <label for="cut">How close a note must be (the bot uses 0.15)</label>
+          <input type="range" id="cut" min="0" max="5" step="1" value="0">
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+        </div>
+        <div class="big" id="big" aria-live="polite"></div>
+        <p id="note" style="margin:8px 0 0;color:var(--dim);font-size:15px"></p>
+      </div>
+    </figure>
+  </main>
+  <footer class="end"><span>Results from the bot’s real code on the project’s 10 test notes, with hand-made map positions. Distance in the circle drawing is real; direction is only for looks.</span><a href="technical.html">See the full diagram, every setting and the code</a></footer>
+</div>
+<script src="diagram.js?v=1"></script>
+<script>
+"use strict";
+const ANGLE = { prog: 0, ai: -0.5, nap: 2.75 }; // direction is decorative; distance is 1 - score
+fetch("data.json?v=1").then((r) => r.json()).then((D) => {
+  sel("#ticks").innerHTML = D.cuts.map((c) => `<span>${c.toFixed(2)}</span>`).join("");
+  const show = () => {
+    const cut = D.cuts[+sel("#cut").value], r = D.runs[runKey("ok", "prog", cut)], R = 88;
+    sel("#cut").setAttribute("aria-valuetext", cut.toFixed(2));
+    put("#big", plural(r.found.length, "note"));
+    put("#note", r.found.map((k) => D.notes[k].title).join(", ") + (r.found.includes("nap") ? ". The nap note doesn’t belong here." : "."));
+    sel("#map").innerHTML = `<circle class="s o" cx="150" cy="90" r="${(1 - cut) * R}"/>` + Object.keys(ANGLE).map((k) => {
+      const d = (1 - r.scores[k]) * R, x = 150 + d * Math.cos(ANGLE[k]), y = 90 + d * Math.sin(ANGLE[k]), inside = r.found.includes(k);
+      return `<circle class="${inside ? "fg" : "s thin"}" cx="${x}" cy="${y}" r="5"/><text class="lbl" x="${x}" y="${y + (k === "ai" ? -10 : 18)}" opacity="${inside ? 1 : .5}">${{ prog: "Python", ai: "AI reading", nap: "nap" }[k]}</text>`;
+    }).join("");
+  };
+  sel("#cut").addEventListener("input", show); show();
+}).catch((e) => { console.error(e); put("#note", "Could not load data.json. Serve this folder over http."); });
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federated learning, the storyboard</title>
+<meta name="description" content="Six frames that walk through one round of federated learning with privacy, on the real diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=11">
+<style>
+body { font-family: -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-size: 14px; color: var(--dim); }
+.top a { color: var(--blue); }
+h1 { font: 380 clamp(30px, 4vw, 48px)/1.06 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--white); margin: 28px 0 8px; max-width: 20ch; }
+.sub { color: var(--dim); margin: 0 0 24px; }
+
+/* board: frames left, pinned diagram right */
+.board { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 36px; align-items: start; }
+.board > main { grid-column: 1; grid-row: 1; }
+.board > .stage { grid-column: 2; grid-row: 1; }
+/* the pinned diagram */
+.stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.stage > div { width: 100%; }
+.stage .sheet { margin: 0; padding: 12px 16px; }
+body.simple .stage .sheet svg { min-width: 0; aspect-ratio: 1200 / 470; height: auto; }
+body.simple .stage .sheet { overflow: visible; }
+.stage figcaption.plain, .stage figcaption.tech { display: none; }
+.sheet .part, .sheet .flow, .sheet .encl, .sheet #dp-plain, .sheet .loop-p { transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.dimmed .sheet .part:not(.lit) { opacity: .18; }
+.dimmed .sheet .flow, .dimmed .sheet .encl, .dimmed .sheet #dp-plain, .dimmed .sheet .loop-p { opacity: .25; }
+.dimmed .sheet .part.lit > rect { stroke: var(--accent); stroke-width: 2.4; }
+.dimmed.loop-on .sheet .flow .loop, .dimmed.loop-on .sheet .loop-p { opacity: 1; stroke: var(--accent); }
+.dimmed.loop-on .sheet .flow { opacity: 1; }
+.sheet .part { cursor: default; }
+
+.navr { display: inline-flex; gap: 18px; align-items: center; }
+.st-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font: 600 11px -apple-system, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.st-dots { display: inline-flex; gap: 6px; }
+.st-dots i { width: 22px; height: 3px; border-radius: 2px; background: var(--faint); transition: background .4s; }
+.st-dots i.done { background: var(--dim); }
+.st-dots i.now { background: var(--accent); }
+.st-foot { margin-top: 14px; min-height: 76px; }
+.st-now { margin: 0 0 6px; font: 400 19px/1.35 "Fraunces", Georgia, serif; color: var(--white); }
+.st-title { margin: 0 0 14px; font: 400 clamp(22px, 2.2vw, 30px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); }
+.st-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid var(--faint); }
+.st-tiles div { padding: 12px 14px 0 0; }
+.st-tiles div + div { border-left: 1px solid var(--faint); padding-left: 14px; }
+.st-tiles b { display: block; font: 380 clamp(24px, 2.4vw, 34px)/1.1 "Fraunces", Georgia, serif; color: var(--green); letter-spacing: -.01em; }
+.st-tiles b.pend { color: var(--accent); font-style: italic; font-size: 20px; line-height: 1.7; }
+.st-tiles span { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); line-height: 1.35; }
+/* the frames */
+.frames { list-style: none; margin: 0; padding: 0; }
+.frame { min-height: 78vh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: center; align-items: center; padding: 32px 0; border-top: 1px solid var(--faint); opacity: .35; transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.frame.on { opacity: 1; }
+.frame:last-child { min-height: 80vh; }
+.pic { max-width: 220px; background: var(--card); border: 1px solid var(--faint); border-radius: 14px; padding: 14px; }
+.pic svg { width: 100%; height: auto; display: block; }
+.frame h2 { font: 400 clamp(24px, 2.6vw, 32px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); margin: 0 0 10px; }
+.frame h2 .n { color: var(--accent); margin-right: 8px; }
+.frame p { margin: 0 0 10px; max-width: 56ch; color: var(--ink); font-size: 17px; line-height: 1.55; }
+.frame .on-diagram { color: var(--dim); font-size: 14px; }
+.frame .on-diagram b { color: var(--accent); font-weight: 600; }
+.knob { max-width: 420px; margin-top: 18px; }
+.knob label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 6px; }
+.knob input { width: 100%; accent-color: var(--accent); height: 30px; margin: 0; }
+.knob .ticks { width: 100%; }
+.result { font: 380 48px/1.1 "Fraunces", Georgia, serif; color: var(--green); margin: 16px 0 2px; }
+.result.pending { color: var(--accent); font-size: 30px; font-style: italic; }
+.end { margin: 40px 0 72px; padding-top: 20px; border-top: 1px solid var(--faint); display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 15px; color: var(--dim); }
+.end a { color: var(--blue); }
+
+/* picture strokes (named st so they don't clash with the diagram's .s text) */
+.pic .st { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pic .thin { stroke-width: 1.4; opacity: .5; }
+.pic .o { stroke: var(--accent); } .pic .b { stroke: var(--blue); } .pic .g { stroke: var(--green); }
+.pic .f { fill: var(--ink); } .pic .fo { fill: var(--accent); } .pic .fb { fill: var(--blue); }
+.pic .lbl { fill: var(--dim); font: 14px -apple-system, sans-serif; text-anchor: middle; }
+.pic .travel { stroke-dasharray: 3 9; animation: go 1.6s linear infinite; }
+@keyframes go { to { stroke-dashoffset: -24; } }
+
+@media (max-width: 900px) {
+  .board { display: block; }
+  .st-head { margin-bottom: 6px; }
+  .st-foot { margin-top: 6px; min-height: 0; }
+  .st-now { font-size: 15px; margin-bottom: 2px; }
+  .st-title, .st-now { display: none; }
+  .st-tiles b { font-size: 18px; }
+  .st-tiles b.pend { font-size: 14px; line-height: 1.3; }
+  .st-tiles span { font-size: 11px; }
+  .st-tiles div { padding-top: 6px; }
+  .stage { height: auto; top: 0; z-index: 2; background: var(--paper); padding: 8px 0 10px; border-bottom: 1px solid var(--faint); }
+  body.simple .stage .sheet { padding: 4px; }
+  .frame p { font-size: 16px; }
+  .frame { grid-template-columns: 96px minmax(0, 1fr); align-items: start; min-height: 60vh; }
+  .pic { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .pic .travel { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body class="simple"><a href="../../federated-learning.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <nav class="top" aria-label="Pages"><span>Federated learning, the storyboard</span><span class="navr"><a href="eli5.html">6 pictures</a><a class="modebtn" href="index.html">Show the technical version</a></span></nav>
+  <h1>One round of federated learning, frame by frame</h1>
+  <p class="sub">Scroll. Each frame lights up its part of the real diagram.</p>
+</div>
+
+<div class="wrap board">
+<div class="stage"><div id="stage">
+  <div class="st-head" aria-hidden="true"><span id="st-step">Frame 1 of 6</span><span class="st-dots" id="st-dots"></span></div>
+  <p class="st-title" id="st-title" aria-hidden="true"></p>
+  <div class="st-foot" id="st-foot" aria-live="polite"><p class="st-now" id="st-now"></p><div class="st-tiles" id="st-tiles"></div></div>
+</div></div>
+
+<main>
+  <ol class="frames">
+    <li class="frame" data-lit="data clients">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="Twenty houses, each with a data box"><g id="houses"></g></svg></div>
+      <div>
+        <h2><span class="n">1</span>20 companies, each with its own logs</h2>
+        <p>Each company has a pile of network traffic, every connection marked safe or attack. Nobody will hand theirs over, so there is no big shared pile to learn from.</p>
+        <p class="on-diagram">On the diagram: <b>Traffic logs</b> and <b>20 companies</b>. The little bars show each company's mix of safe and attack traffic.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="local">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A house with a looping arrow inside">
+        <path class="st" d="M70 120 L150 56 L230 120 V200 H70 Z"/><circle class="st o" cx="150" cy="148" r="30"/><circle class="fo" cx="150" cy="148" r="8"/>
+        <path class="st o" d="M150 104 a44 44 0 1 1 -40 26"/><path class="st o" d="M104 120 l6 11 l11 -5"/><text class="lbl" x="150" y="226">practise × 5</text></svg></div>
+      <div>
+        <h2><span class="n">2</span>Each one practises at home</h2>
+        <p>Each round, 10 of the 20 companies get a copy of the detector and train it on their own traffic, five times through. The data never leaves the building.</p>
+        <p class="on-diagram">On the diagram: <b>Learn at home</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="clip noise" data-privacy="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A sharp dot becoming a blurred dot">
+        <defs><filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+        <circle class="fo" cx="80" cy="110" r="30"/><path class="st" d="M126 110 H170"/><path class="st" d="M160 100 l10 10 l-10 10"/>
+        <circle class="fo" cx="225" cy="110" r="30" filter="url(#bl)"/><text class="lbl" x="80" y="178">what it learned</text><text class="lbl" x="225" y="178">what it shares</text></svg></div>
+      <div>
+        <h2><span class="n">3</span>Before sharing, add a little blur</h2>
+        <p>Two privacy steps happen during that practice. First, no single record is allowed to push the detector too hard. Then random noise is mixed in, so nobody can work backwards to one connection.</p>
+        <p class="on-diagram">On the diagram: <b>Cap records</b> and <b>Add blur</b>. With privacy off, these two are skipped.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="comm aggregate" data-privacy="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="Four houses sending lines to one server"><g id="spokes"></g>
+        <rect class="st g" x="124" y="91" width="52" height="52" rx="8"/><path class="st g" d="M136 108 H164 M136 117 H164 M136 126 H156"/></svg></div>
+      <div>
+        <h2><span class="n">4</span>Only the blurred lessons travel</h2>
+        <p>Each company sends back what its detector learned, about 15 MB a round, never the traffic itself. A server blends the 10 updates into one. The strategy switch on the main page picks how it blends: a fair average, or one of three smarter variants.</p>
+        <p class="on-diagram">On the diagram: <b>only the model travels</b> and <b>Combine</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="global clients" data-loop="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A loop arrow around the number 150">
+        <circle class="st thin" cx="150" cy="112" r="78"/><path class="st b" d="M150 34 a78 78 0 1 1 -74 54"/><path class="st b" d="M70 76 l6 14 l14 -6"/>
+        <text x="150" y="124" text-anchor="middle" style="font: 400 44px Fraunces, Georgia, serif; fill: var(--white)">150</text><text class="lbl" x="150" y="148">rounds</text></svg></div>
+      <div>
+        <h2><span class="n">5</span>Repeat. A lot.</h2>
+        <p>The blended detector goes back out and the whole loop runs again, 150 times. Every few rounds it is tested on traffic it has never seen.</p>
+        <p class="on-diagram">On the diagram: the <b>repeat</b> arrow, back to the companies, and the <b>Shared model</b> score.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="noise global" data-privacy="knob">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A shield and a target">
+        <path class="st" d="M80 60 L120 46 L160 60 V104 C160 132 140 148 120 156 C100 148 80 132 80 104 Z"/><path class="st g" d="M104 100 l12 12 l22 -24"/>
+        <circle class="st o" cx="212" cy="104" r="40"/><circle class="st o" cx="212" cy="104" r="24"/><circle class="fo" cx="212" cy="104" r="7"/>
+        <text class="lbl" x="120" y="194">privacy</text><text class="lbl" x="212" y="194">accuracy</text></svg></div>
+      <div>
+        <h2><span class="n">6</span>The catch: privacy costs accuracy</h2>
+        <p>More blur hides people better, but the detector gets a little less sharp. Turn the knob to see the real number from this project.</p>
+        <div class="knob">
+          <label for="eps">Privacy</label>
+          <input type="range" id="eps" min="0" max="4" step="1" value="0" aria-valuetext="off">
+          <div class="ticks" aria-hidden="true"><span>off</span><span>low</span><span>medium</span><span>high</span><span>max</span></div>
+        </div>
+        <div class="result" id="acc" aria-live="polite">89.3%</div>
+        <p class="on-diagram" id="note">labelled correctly with privacy off (FedAvg).</p>
+      </div>
+    </li>
+  </ol>
+  <footer class="end"><span>Data: UNSW-NB15 network traffic. Numbers from the project's own runs.</span><a href="index.html">Every setting, formula and line of code</a></footer>
+</main>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const EPS = ["inf", "10", "1", "0.5", "0.1"], WORDS = ["off", "low", "medium", "high", "max"];
+let DATA = null;
+
+// pictures drawn in code
+let h = "";
+for (let i = 0; i < 20; i++) {
+  const x = 20 + (i % 5) * 54, y = 22 + Math.floor(i / 5) * 52;
+  h += `<path class="st" d="M${x} ${y + 16} L${x + 20} ${y} L${x + 40} ${y + 16} V${y + 40} H${x} Z"/><rect class="fb" x="${x + 14}" y="${y + 22}" width="12" height="10" rx="2"/>`;
+}
+$("#houses").innerHTML = h;
+let sp = "";
+[[40, 40], [260, 40], [40, 194], [260, 194]].forEach(([x, y]) => {
+  sp += `<path class="st o travel" d="M${x} ${y} L150 117"/><path class="st" d="M${x - 16} ${y + 6} L${x} ${y - 8} L${x + 16} ${y + 6} V${y + 22} H${x - 16} Z"/>`;
+});
+$("#spokes").innerHTML = sp;
+
+// the real diagram, taken from the main page so the two never drift apart
+Promise.all([fetch("index.html").then((r) => r.text()), fetch("data.json").then((r) => r.json())]).then(([html, data]) => {
+  DATA = data;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const fig = doc.querySelector("figure.sheet");
+  fig.querySelectorAll("[tabindex],[role]").forEach((e) => { e.removeAttribute("tabindex"); e.removeAttribute("role"); });
+  $("#stage").insertBefore(fig, $("#st-foot"));
+  // even split, 10 of 20 picked, same pattern as the main page
+  const SEL = new Set([0, 2, 3, 6, 9, 10, 12, 15, 17, 18]);
+  let c = "";
+  for (let i = 0; i < 20; i++) {
+    const x = (i % 4) * 40, y = Math.floor(i / 4) * 28, a = 20 * 0.68;
+    c += `<g class="cell${SEL.has(i) ? " sel" : ""}" transform="translate(${x} ${y})"><rect class="frame-c" width="36" height="24" style="fill:none;stroke:${SEL.has(i) ? "var(--ink)" : "var(--faint)"}"/><rect class="nbar" x="13" y="2" width="10" height="${20 - a}"/><rect class="abar" x="13" y="${22 - a}" width="10" height="${a}"/></g>`;
+  }
+  $("#cells").innerHTML = c;
+  $("#skew-plain").textContent = "each has a similar mix";
+  $("#agg-name").textContent = "FedAvg";
+  $("#agg-plain").textContent = "fair average";
+  setPrivacy(0);
+  watch();
+});
+
+function setPrivacy(i) {
+  const on = i > 0, r = DATA.runs[`FedAvg|${EPS[i]}|iid`], final = r && r.status === "final";
+  document.querySelectorAll(".dp").forEach((g) => g.classList.toggle("off", !on));
+  $("#noise-plain").textContent = on ? "privacy ε = " + EPS[i] : "privacy off";
+  $("#dp-plain").textContent = on ? "PRIVACY ON" : "PRIVACY OFF: SKIPPED";
+  $("#global-acc").textContent = final ? r.accuracy.toFixed(2) + "%" : "pending";
+  $("#global-plain").textContent = final ? "of traffic labelled right" : "result coming soon";
+  $("#acc").textContent = final ? r.accuracy.toFixed(1) + "%" : "being re-run";
+  $("#acc").classList.toggle("pending", !final);
+  $("#note").textContent = final
+    ? `labelled correctly with privacy ${WORDS[i]}${on ? " (ε = " + EPS[i] + " per round)" : ""}, FedAvg.`
+    : `The ${WORDS[i]} privacy run (ε = ${EPS[i]}) is being redone; its number lands here when it finishes.`;
+}
+$("#eps").addEventListener("input", (e) => { const i = +e.target.value; e.target.setAttribute("aria-valuetext", WORDS[i]); setPrivacy(i); if (current === 5) caption(); });
+
+// light up the diagram for whichever frame sits in the middle of the screen
+function watch() {
+  const frames = [...document.querySelectorAll(".frame")];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) activate(e.target); }), { rootMargin: "-55% 0px -40% 0px" });
+  frames.forEach((f) => io.observe(f));
+  activate(frames[0]);
+}
+const best = (k) => { const r = DATA.runs[k]; return r && r.status === "final" ? r : null; };
+const pct = (r) => (r ? r.accuracy.toFixed(2) + "%" : null);
+const T = (v, label) => [v, label];
+const NOW = [
+  () => ["Each company keeps its own traffic. Every connection is tagged safe or attack.", [T("20", "companies, each with private logs"), T("10", "picked to train each round"), T("0", "raw records ever shared")]],
+  () => ["The 10 picked companies train a copy of the detector on their own data.", [T("5", "practice passes per round"), T("32", "records looked at per step"), T("0", "records leave the building")]],
+  () => ["While practising, each record's pull is capped and random noise is mixed in.", [T("1.0", "cap on any one record's pull"), T("ε = 1", "privacy budget for one round"), T("1 in 100k", "allowed chance the guarantee slips (δ)")]],
+  () => ["Only the learned numbers go to the server, which averages the 10 updates.", [T("15 MB", "sent per round, up and down"), T("10", "updates blended into one"), T("4", "blending strategies tested")]],
+  () => { const r = best("FedAvg|inf|iid"); return ["The new shared model goes back out, and the loop runs again.", [T("150", "rounds in total"), T(pct(r), "labelled right, late-round average"), T(r ? r.acc_min.toFixed(1) + "–" + r.acc_max.toFixed(1) : null, "range over the last rounds, %")]]; },
+  () => { const i = +$("#eps").value, r = best(`FedAvg|${EPS[i]}|iid`), b = best("FedAvg|inf|iid");
+    return ["Switching privacy on makes the detector slightly less sharp. Turning it up further showed no steady extra cost.",
+      [T(i ? "ε = " + EPS[i] : "off", `privacy per round (${WORDS[i]})`), T(pct(r), "labelled right"), T(i ? (r && b ? (b.accuracy - r.accuracy).toFixed(2) + " pts" : null) : "0 pts", "accuracy cost vs no privacy")]]; },
+];
+let current = 0;
+function caption() {
+  const [now, tiles] = NOW[current]();
+  $("#st-title").textContent = document.querySelectorAll(".frame h2")[current].lastChild.textContent;
+  $("#st-now").textContent = now;
+  $("#st-tiles").innerHTML = tiles.map(([v, l]) => `<div><b class="${v == null ? "pend" : ""}">${v == null ? "rerun pending" : v}</b><span>${l}</span></div>`).join("");
+  $("#st-step").textContent = `Frame ${current + 1} of 6`;
+  $("#st-dots").innerHTML = NOW.map((_, i) => `<i class="${i < current ? "done" : i === current ? "now" : ""}"></i>`).join("");
+}
+function activate(f) {
+  current = [...document.querySelectorAll(".frame")].indexOf(f);
+  document.querySelectorAll(".frame").forEach((x) => x.classList.toggle("on", x === f));
+  const lit = f.dataset.lit.split(" ");
+  document.body.classList.add("dimmed");
+  document.body.classList.toggle("loop-on", f.dataset.loop === "on");
+  document.querySelectorAll(".sheet .part").forEach((p) => p.classList.toggle("lit", lit.includes(p.dataset.part)));
+  if (f.dataset.privacy === "on") setPrivacy(2);
+  else if (f.dataset.privacy === "knob") setPrivacy(+$("#eps").value);
+  else setPrivacy(0);
+  caption();
+}
+</script>
+</body>
+</html>

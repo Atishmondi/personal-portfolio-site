@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental architecture, the storyboard</title>
+<meta name="description" content="Six frames that follow one rental booking to its invoice in three architectures, on the real diagram and the project's real results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+<style>
+<style>
+body { font-family: -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.top { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-size: 14px; color: var(--dim); }
+.top a { color: var(--blue); }
+h1 { font: 380 clamp(30px, 4vw, 48px)/1.06 "Fraunces", Georgia, serif; letter-spacing: -.02em; color: var(--white); margin: 28px 0 8px; max-width: 20ch; }
+.sub { color: var(--dim); margin: 0 0 24px; }
+
+/* board: frames left, pinned diagram right */
+.board { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 36px; align-items: start; }
+.board > main { grid-column: 1; grid-row: 1; }
+.board > .stage { grid-column: 2; grid-row: 1; }
+/* the pinned diagram */
+.stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.stage > div { width: 100%; }
+.stage .sheet { margin: 0; padding: 12px 16px; }
+body.simple .stage .sheet svg { min-width: 0; aspect-ratio: 1200 / 470; height: auto; }
+body.simple .stage .sheet { overflow: visible; }
+.stage figcaption.plain, .stage figcaption.tech { display: none; }
+.sheet .part, .sheet .flow, .sheet .encl, .sheet #tx-plain, .sheet .loop-p { transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.dimmed .sheet .part:not(.lit) { opacity: .18; }
+.dimmed .sheet .flow, .dimmed .sheet .encl, .dimmed .sheet #tx-plain, .dimmed .sheet .loop-p { opacity: .25; }
+.dimmed .sheet .part.lit > rect { stroke: var(--accent); stroke-width: 2.4; }
+.dimmed.loop-on .sheet .flow .loop, .dimmed.loop-on .sheet .loop-p { opacity: 1; stroke: var(--accent); }
+.dimmed.loop-on .sheet .flow { opacity: 1; }
+.sheet .part { cursor: default; }
+
+.navr { display: inline-flex; gap: 18px; align-items: center; }
+.st-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font: 600 11px -apple-system, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.st-dots { display: inline-flex; gap: 6px; }
+.st-dots i { width: 22px; height: 3px; border-radius: 2px; background: var(--faint); transition: background .4s; }
+.st-dots i.done { background: var(--dim); }
+.st-dots i.now { background: var(--accent); }
+.st-foot { margin-top: 14px; min-height: 76px; }
+.st-now { margin: 0 0 6px; font: 400 19px/1.35 "Fraunces", Georgia, serif; color: var(--white); }
+.st-title { margin: 0 0 14px; font: 400 clamp(22px, 2.2vw, 30px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); }
+.st-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid var(--faint); }
+.st-tiles div { padding: 12px 14px 0 0; }
+.st-tiles div + div { border-left: 1px solid var(--faint); padding-left: 14px; }
+.st-tiles b { display: block; font: 380 clamp(24px, 2.4vw, 34px)/1.1 "Fraunces", Georgia, serif; color: var(--green); letter-spacing: -.01em; }
+.st-tiles b.pend { color: var(--accent); font-style: italic; font-size: 20px; line-height: 1.7; }
+.st-tiles span { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); line-height: 1.35; }
+/* the frames */
+.frames { list-style: none; margin: 0; padding: 0; }
+.frame { min-height: 78vh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: center; align-items: center; padding: 32px 0; border-top: 1px solid var(--faint); opacity: .35; transition: opacity .45s cubic-bezier(.16,1,.3,1); }
+.frame.on { opacity: 1; }
+.frame:last-child { min-height: 80vh; }
+.pic { max-width: 220px; background: var(--card); border: 1px solid var(--faint); border-radius: 14px; padding: 14px; }
+.pic svg { width: 100%; height: auto; display: block; }
+.frame h2 { font: 400 clamp(24px, 2.6vw, 32px)/1.15 "Fraunces", Georgia, serif; letter-spacing: -.015em; color: var(--white); margin: 0 0 10px; }
+.frame h2 .n { color: var(--accent); margin-right: 8px; }
+.frame p { margin: 0 0 10px; max-width: 56ch; color: var(--ink); font-size: 17px; line-height: 1.55; }
+.frame .on-diagram { color: var(--dim); font-size: 14px; }
+.frame .on-diagram b { color: var(--accent); font-weight: 600; }
+.knob { max-width: 420px; margin-top: 18px; }
+.knob label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 6px; }
+.knob input { width: 100%; accent-color: var(--accent); height: 30px; margin: 0; }
+.knob .ticks { width: 100%; }
+.result { font: 380 48px/1.1 "Fraunces", Georgia, serif; color: var(--green); margin: 16px 0 2px; }
+.result.pending { color: var(--accent); font-size: 30px; font-style: italic; }
+.end { margin: 40px 0 72px; padding-top: 20px; border-top: 1px solid var(--faint); display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 15px; color: var(--dim); }
+.end a { color: var(--blue); }
+
+/* picture strokes (named st so they don't clash with the diagram's .s text) */
+.pic .st { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pic .thin { stroke-width: 1.4; opacity: .5; }
+.pic .o { stroke: var(--accent); } .pic .b { stroke: var(--blue); } .pic .g { stroke: var(--green); }
+.pic .f { fill: var(--ink); } .pic .fo { fill: var(--accent); } .pic .fb { fill: var(--blue); }
+.pic .lbl { fill: var(--dim); font: 14px -apple-system, sans-serif; text-anchor: middle; }
+.pic .travel { stroke-dasharray: 3 9; animation: go 1.6s linear infinite; }
+@keyframes go { to { stroke-dashoffset: -24; } }
+
+@media (max-width: 900px) {
+  .board { display: block; }
+  .st-head { margin-bottom: 6px; }
+  .st-foot { margin-top: 6px; min-height: 0; }
+  .st-now { font-size: 15px; margin-bottom: 2px; }
+  .st-title, .st-now { display: none; }
+  .st-tiles b { font-size: 18px; }
+  .st-tiles b.pend { font-size: 14px; line-height: 1.3; }
+  .st-tiles span { font-size: 11px; }
+  .st-tiles div { padding-top: 6px; }
+  .stage { height: auto; top: 0; z-index: 2; background: var(--paper); padding: 8px 0 10px; border-bottom: 1px solid var(--faint); }
+  body.simple .stage .sheet { padding: 4px; }
+  .frame p { font-size: 16px; }
+  .frame { grid-template-columns: 96px minmax(0, 1fr); align-items: start; min-height: 60vh; }
+  .pic { padding: 8px; }
+}
+@media (max-width: 480px) { .frame { grid-template-columns: minmax(0, 1fr); gap: 12px; } .frame .pic { width: 96px; } }
+@media (prefers-reduced-motion: reduce) { .pic .travel { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body class="simple"><a href="../../rental-architecture.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<div class="wrap">
+  <nav class="top" aria-label="Pages"><span>Rental architecture, the storyboard</span><span class="navr"><a href="eli5.html">6 pictures</a><a class="modebtn" href="technical.html">Show the technical version</a></span></nav>
+  <h1>Can the shop keep taking bookings when invoicing breaks?</h1>
+  <p class="sub">One camera booking, three ways to build the shop. Scroll: each frame lights up its part of the real diagram.</p>
+</div>
+
+<div class="wrap board">
+<div class="stage"><div id="stage">
+  <div class="st-head" aria-hidden="true"><span id="st-step">Frame 1 of 6</span><span class="st-dots" id="st-dots"></span></div>
+  <p class="st-title" id="st-title" aria-hidden="true"></p>
+  <div class="st-foot" id="st-foot" aria-live="polite"><p class="st-now" id="st-now"></p><div class="st-tiles" id="st-tiles"></div></div>
+</div></div>
+
+<main>
+  <ol class="frames">
+    <li class="frame" data-lit="request price" data-mode="coupled">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A calendar with three days marked, and a camera">
+        <rect class="st" x="40" y="44" width="130" height="120" rx="8"/><path class="st" d="M40 76H170M72 32V56M138 32V56"/>
+        <rect class="fo" x="56" y="94" width="24" height="22" rx="3"/><rect class="fo" x="93" y="94" width="24" height="22" rx="3"/><rect class="fo" x="130" y="94" width="24" height="22" rx="3"/>
+        <rect class="st b" x="192" y="84" width="76" height="54" rx="8"/><circle class="st b" cx="230" cy="111" r="15"/><path class="st b" d="M208 84l8-12h28l8 12"/>
+        <text class="lbl" x="150" y="206">3 days × 500</text></svg></div>
+      <div>
+        <h2><span class="n">1</span>A customer books the camera</h2>
+        <p>Three days at 500 a day. The price is counted in whole cents, 150000, so no rounding can creep in. That's 1,500.00.</p>
+        <p class="on-diagram">On the diagram: <b>Book a camera</b> and <b>Work out price</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="booking" data-mode="coupled">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="An open book with one line ticked and a padlock">
+        <path class="st" d="M50 60 Q100 44 150 60 Q200 44 250 60 V176 Q200 160 150 176 Q100 160 50 176 Z"/><path class="st" d="M150 60V176"/>
+        <path class="st thin" d="M70 84H130M70 104H130M70 124H120M170 84H230M170 104H230"/><path class="st g" d="M174 128l10 10 22-22"/>
+        <rect class="st o" x="128" y="186" width="44" height="32" rx="5"/><path class="st o" d="M138 186v-10a12 12 0 0 1 24 0v10"/></svg></div>
+      <div>
+        <h2><span class="n">2</span>Written down once, safely</h2>
+        <p>Only one change can be made to the shop's book at a time. Send the same booking twice and you get the same answer back. Ask for dates that clash with another booking and you are turned away.</p>
+        <p class="on-diagram">On the diagram: <b>Write it down</b>.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="handoff invoice" data-mode="coupled">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="One book holding both the booking and the invoice">
+        <rect class="st" x="70" y="40" width="160" height="150" rx="8"/><path class="st" d="M70 115H230"/>
+        <path class="st thin" d="M92 70H208M92 90H180"/><path class="st thin o" d="M92 142H208M92 162H170"/>
+        <text class="lbl" x="150" y="62">booking</text><text class="lbl" x="150" y="134">invoice</text><text class="lbl" x="150" y="218">same book, same moment</text></svg></div>
+      <div>
+        <h2><span class="n">3</span>Designs A and B: invoice at the same moment</h2>
+        <p>A writes the invoice straight into the same book. B hands it to a separate invoice module, but still in the same instant. Either both the booking and the invoice are saved, or neither is.</p>
+        <p class="on-diagram">On the diagram: <b>Make the invoice</b> going straight to the <b>Invoice drawer</b>. The note box and helper are switched off.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="handoff outbox worker invoice" data-mode="split">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="An envelope travelling from one box to another">
+        <rect class="st" x="24" y="70" width="80" height="94" rx="6"/><rect class="st" x="196" y="70" width="80" height="94" rx="6"/>
+        <rect class="st o" x="124" y="96" width="52" height="36" rx="3"/><path class="st o" d="M124 98l26 18 26-18"/><path class="st o travel" d="M104 150H196"/>
+        <text class="lbl" x="64" y="190">bookings</text><text class="lbl" x="236" y="190">invoices</text></svg></div>
+      <div>
+        <h2><span class="n">4</span>Design C: leave a note, a helper does the invoice</h2>
+        <p>C saves the booking together with a note that says "invoice this". A separate helper program picks the note up and writes the invoice into its own file. The note only counts as done when the helper says so.</p>
+        <p class="on-diagram">On the diagram: <b>Note in outbox</b> and <b>Separate helper</b>, now switched on.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="invoice outbox result" data-mode="split" data-scn="storage_failure" data-loop="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A broken drawer: one shop says come back later, the other says booked">
+        <rect class="st" x="100" y="30" width="100" height="70" rx="6"/><path class="st o" d="M135 40l12 22-10 6 14 24"/>
+        <rect class="st" x="20" y="140" width="110" height="56" rx="6"/><path class="st o" d="M56 156l18 24M74 156l-18 24"/><text class="lbl" x="75" y="222">A, B: refused</text>
+        <rect class="st" x="170" y="140" width="110" height="56" rx="6"/><path class="st g" d="M206 168l10 10 20-22"/><text class="lbl" x="225" y="222">C: booked, invoice waits</text></svg></div>
+      <div>
+        <h2><span class="n">5</span>When the invoice drawer breaks</h2>
+        <p>A and B refuse the booking: no invoice, no booking, try again later. C keeps the booking and lets the note wait. Once the drawer is fixed, the note is sent again and the invoice appears.</p>
+        <p class="on-diagram">On the diagram: the broken <b>Invoice drawer</b>, the waiting <b>note</b>, and the retry arrow.</p>
+      </div>
+    </li>
+    <li class="frame" data-lit="handoff invoice result" data-scn="storage_failure" data-knob="on">
+      <div class="pic"><svg viewBox="0 0 300 234" role="img" aria-label="A balance: keep bookings on one side, simplicity on the other">
+        <path class="st" d="M150 40V190M90 190H210M60 80H240"/><path class="st" d="M60 80l-26 56h52zM240 80l-26 56h52z"/>
+        <circle class="fo" cx="60" cy="126" r="9"/><rect class="fb" x="228" y="118" width="24" height="16" rx="3"/>
+        <text class="lbl" x="60" y="164">always book</text><text class="lbl" x="240" y="164">keep it simple</text></svg></div>
+      <div>
+        <h2><span class="n">6</span>The catch: you pick one</h2>
+        <p>C keeps taking bookings during an invoicing outage, but adds waiting notes, retries and a second program to run. The project's own pick for a small shop is B. Turn the knob with the invoice drawer broken.</p>
+        <div class="knob">
+          <label for="arch">Design (A coupled · B modular · C separated)</label>
+          <input type="range" id="arch" min="0" max="2" step="1" value="2" aria-valuetext="C, separated">
+          <div class="ticks" aria-hidden="true"><span>A</span><span>B</span><span>C</span></div>
+        </div>
+        <div class="result" id="big" aria-live="polite">Booking kept</div>
+        <p class="on-diagram" id="note"></p>
+      </div>
+    </li>
+  </ol>
+  <footer class="end"><span>Numbers from the project's own recorded runs: 3 repeats each, one laptop, synthetic data.</span><a href="technical.html">Every setting, formula and line of code</a></footer>
+</main>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const MODES = ["coupled", "modular", "split"], NAME = { coupled: "A, coupled", modular: "B, modular", split: "C, separated" };
+let DATA = null, knobMode = "split";
+
+// the real diagram, taken from the technical page so the two never drift apart
+Promise.all([fetch("technical.html?v=2").then((r) => r.text()), fetch("data.json?v=2").then((r) => r.json())]).then(([html, data]) => {
+  DATA = data;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const fig = doc.querySelector("figure.sheet");
+  fig.querySelectorAll("[tabindex],[role]").forEach((e) => { e.removeAttribute("tabindex"); e.removeAttribute("role"); });
+  $("#stage").insertBefore(fig, $("#st-foot"));
+  watch();
+});
+
+const run = (m, s) => { const r = DATA.runs[`${m}|${s}`]; return r && r.status === "final" ? r : null; };
+// the few diagram texts the simple view shows; same wording as app.js
+function setDiagram(mode, scn) {
+  const sp = mode === "split", r = run(mode, scn);
+  const show = (sel, on) => { $(sel).style.display = on ? "" : "none"; };
+  document.querySelectorAll(".sheet .dp").forEach((g) => g.classList.toggle("off", !sp));
+  document.querySelectorAll(".sheet .part").forEach((g) => g.classList.toggle("fault", scn === "storage_failure" && g.dataset.part === "invoice"));
+  show("#dim-one", !sp); show("#dim-two", sp); show("#flow-split", sp); show("#flow-direct", !sp); show("#direct-note", !sp);
+  $("#loop").setAttribute("d", sp ? "M1107 395V425H797V287" : "M1107 395V425H80V282");
+  $("#loop-plain").textContent = sp ? "if invoicing fails, the note is simply sent again" : "if invoicing fails, the whole booking is refused and retried";
+  $("#tx-plain").textContent = sp ? "booking + note saved together" : "booking + invoice saved together";
+  $("#ho-plain").textContent = { coupled: "written right away", modular: "same moment, own module", split: "leaves a note for later" }[mode];
+  $("#inv-plain").textContent = sp ? "its own file" : "same book as bookings";
+  $("#res-big").textContent = r ? `${r.passed}/${r.repeats}` : "—";
+  $("#res-plain").textContent = r && r.passed === r.repeats ? "all correct" : "";
+}
+function setKnob(i) {
+  knobMode = MODES[i];
+  $("#arch").setAttribute("aria-valuetext", NAME[knobMode]);
+  const r = run(knobMode, "storage_failure"), kept = r && r.before.bookings > 0;
+  setDiagram(knobMode, "storage_failure");
+  $("#big").textContent = r ? (kept ? "Booking kept" : "Booking refused") : "pending rerun";
+  $("#big").classList.toggle("pending", !r);
+  $("#note").textContent = !r ? "" : kept
+    ? `${NAME[knobMode]}: the booking is confirmed while invoicing is broken; ${r.before.pending} note waits and the invoice appears after the fix. ${r.passed} of ${r.repeats} runs ended correct.`
+    : `${NAME[knobMode]}: the whole booking is refused while invoicing is broken; the customer retries after the fix. ${r.passed} of ${r.repeats} runs ended correct.`;
+}
+$("#arch").addEventListener("input", (e) => { setKnob(+e.target.value); if (current === 5) caption(); });
+
+// light up the diagram for whichever frame sits in the middle of the screen
+function watch() {
+  const frames = [...document.querySelectorAll(".frame")];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) activate(e.target); }), { rootMargin: "-55% 0px -40% 0px" });
+  frames.forEach((f) => io.observe(f));
+  activate(frames[0]);
+}
+const T = (v, label) => [v, label];
+const pass = (s) => { const rs = MODES.map((m) => run(m, s)); return rs.every(Boolean) ? `${rs.reduce((a, r) => a + r.passed, 0)}/${rs.reduce((a, r) => a + r.repeats, 0)}` : null; };
+const field = (m, s, f) => { const r = run(m, s); return r ? String(f(r)) : null; };
+const NOW = [
+  () => ["The request: camera, 20 to 23 October, 500 a day.", [T("1,500.00", "price for 3 days"), T("150000", "stored as whole cents"), T("3", "days booked")]],
+  () => ["One change at a time; the same request twice gets the same answer.", [T("1", "change allowed at a time"), T(pass("duplicate"), "double-send runs that still left one invoice (A, B, C)"), T("2", "checks: same id, clashing dates")]],
+  () => ["A and B save the booking and its invoice in one go, in one file.", [T("1", "file for bookings and invoices"), T(field("coupled", "normal", (r) => `${r.passed}/${r.repeats}`), "normal runs correct (A)"), T(field("modular", "normal", (r) => `${r.passed}/${r.repeats}`), "normal runs correct (B)")]],
+  () => ["C saves the booking plus a note; a helper turns the note into an invoice.", [T("2", "files: bookings, invoices"), T(field("split", "normal", (r) => r.recovery_ms_median + " ms"), "to deliver one note (includes starting the helper)"), T(field("split", "exit_after_commit", (r) => `${r.passed}/${r.repeats}`), "helper crashed after saving: still one invoice")]],
+  () => ["Invoice storage refuses writes. A refuses the booking; C keeps it and waits.", [T(field("coupled", "storage_failure", (r) => r.before.bookings), "bookings A kept during the outage"), T(field("split", "storage_failure", (r) => r.before.bookings), "bookings C kept during the outage"), T(field("split", "storage_failure", (r) => r.before.pending), "note waiting in C until the fix")]],
+  () => { const r = run(knobMode, "storage_failure");
+    return [`With invoicing broken, design ${NAME[knobMode]}.`, [T(r ? (r.before.bookings ? "kept" : "refused") : null, "booking during the outage"), T(r ? String(r.before.pending) : null, "notes waiting"), T(r ? `${r.passed}/${r.repeats}` : null, "runs correct after the fix")]]; },
+];
+let current = 0;
+function caption() {
+  const [now, tiles] = NOW[current]();
+  $("#st-title").textContent = document.querySelectorAll(".frame h2")[current].lastChild.textContent;
+  $("#st-now").textContent = now;
+  $("#st-tiles").innerHTML = tiles.map(([v, l]) => `<div><b class="${v == null ? "pend" : ""}">${v == null ? "rerun pending" : v}</b><span>${l}</span></div>`).join("");
+  $("#st-step").textContent = `Frame ${current + 1} of 6`;
+  $("#st-dots").innerHTML = NOW.map((_, i) => `<i class="${i < current ? "done" : i === current ? "now" : ""}"></i>`).join("");
+}
+function activate(f) {
+  current = [...document.querySelectorAll(".frame")].indexOf(f);
+  document.querySelectorAll(".frame").forEach((x) => x.classList.toggle("on", x === f));
+  const lit = f.dataset.lit.split(" ");
+  document.body.classList.add("dimmed");
+  document.body.classList.toggle("loop-on", f.dataset.loop === "on");
+  document.querySelectorAll(".sheet .part").forEach((p) => p.classList.toggle("lit", lit.includes(p.dataset.part)));
+  if (f.dataset.knob === "on") setKnob(+$("#arch").value);
+  else setDiagram(f.dataset.mode, f.dataset.scn || "normal");
+  caption();
+}
+</script>
+</body>
+</html>

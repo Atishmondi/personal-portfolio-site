@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucometer, Dissected</title>
+<meta name="description" content="An interactive blueprint of one glucose forecast: from an uploaded XML file to six predicted readings, with the project's real test errors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body><a href="../../glucometer.html" style="display:block;padding:14px 20px;font:14px/1.4 system-ui,sans-serif;color:#6aa8ff">← Atish Mondi: back to the case study</a>
+<a class="skip" href="#text-version">Skip to the text version</a>
+
+<header>
+  <div class="modebar"><a class="eli5-link" href="storyboard.html">Explain it in 6 pictures</a><a id="mode" href="storyboard.html">Show the simple version</a></div>
+  <p class="eyebrow tech">Glucometer, Dissected · Glucometer-flask-app</p>
+</header>
+
+<main>
+  <div class="hero-grid">
+  <div class="hero-ctl">
+  <h1>Guess the next 30 minutes of blood sugar from the last two hours</h1>
+  <p class="lede tech">The Glucometer app reads a file of glucose, meal and insulin records, keeps the last two hours, and asks a Transformer to predict the next six readings, one every five minutes. Below is one forecast, drawn to spec, with the synthetic example file loaded. On held-out data from one OhioT1DM patient, the model misses by about 10 mg/dL on average. Hover or tap any box for its spec; click it for the formula and the exact line of code.</p>
+  <form class="controls" aria-label="Forecast settings" onsubmit="return false">
+    <fieldset>
+      <legend>Model <span class="hint tech">the app ships the Transformer; the LSTM exists only in the notebook</span></legend>
+      <div class="seg" id="model"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Forecast step <span class="hint tech">minutes after the last reading</span></legend>
+      <input type="range" id="step" min="1" max="6" step="1" value="6" aria-describedby="step-ticks">
+      <div class="ticks" id="step-ticks" aria-hidden="true"></div>
+    </fieldset>
+  </form>
+  <div class="try" aria-label="Quick examples" role="group">
+    <span>Try:</span>
+    <button type="button" data-try="transformer|6|model">The app's model</button>
+    <button type="button" data-try="lstm|6|model">LSTM comparison</button>
+    <button type="button" data-try="transformer|6|scale">The scaling caveat</button>
+    <button type="button" data-try="transformer|1|chart">5 minutes ahead</button>
+  </div>
+  <p class="note" id="combo-note" role="status"></p>
+  </div>
+  </div>
+
+  <figure class="sheet">
+    <svg id="diagram" viewBox="0 0 1200 470" role="group" aria-labelledby="dg-title">
+      <title id="dg-title">Diagram of one glucose forecast. Each box is a button that opens its details.</title>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0V10" stroke="currentColor" stroke-width="1.5"/></marker>
+      </defs>
+
+      <!-- dimension lines -->
+      <g class="dim">
+        <line x1="604" y1="74" x2="728" y2="74" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="666" y="66">24 × 5 MIN = 2 H IN</text>
+        <line x1="1042" y1="74" x2="1166" y2="74" marker-start="url(#tick)" marker-end="url(#tick)"/>
+        <text x="1104" y="66">6 × 5 MIN = 30 MIN OUT</text>
+      </g>
+
+      <!-- function enclosures -->
+      <rect class="encl" x="152" y="128" width="296" height="178"/>
+      <text class="ann" x="300" y="122">ml_utils.process_xml_data()</text>
+      <rect class="encl" x="444" y="96" width="588" height="242"/>
+      <text class="ann" x="738" y="90">ml_utils.make_prediction()</text>
+
+      <!-- flow arrows -->
+      <g class="flow">
+        <path d="M144 215H164" marker-end="url(#arr)"/>
+        <path d="M290 215H310" marker-end="url(#arr)"/>
+        <path d="M436 215H456" marker-end="url(#arr)"/>
+        <path d="M582 215H602" marker-end="url(#arr)"/>
+        <path d="M728 215H748" marker-end="url(#arr)"/>
+        <path d="M874 215H894" marker-end="url(#arr)"/>
+        <path d="M1020 215H1040" marker-end="url(#arr)"/>
+        <path class="loop" d="M300 420H812V327" marker-end="url(#arr)"/>
+      </g>
+      <text class="pf loop-p" x="430" y="412">learned once, from one patient</text><text class="ann" x="300" y="440" style="text-anchor:start">TRAINED OFFLINE IN THE NOTEBOOK · OHIOT1DM PATIENT 559 · 70 / 15 / 15 CHRONOLOGICAL SPLIT</text>
+
+      <g class="part" data-part="upload" transform="translate(20 150)">
+        <rect width="124" height="130"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">1</text>
+        <text class="t" x="62" y="28">XML UPLOAD</text>
+        <text class="s" x="62" y="52">POST /predict</text>
+        <text class="s" x="62" y="72">glucose · meal</text>
+        <text class="s" x="62" y="88">· bolus events</text>
+        <text class="s" x="62" y="112">ts + value</text><g class="ico"><path d="M48 14h20l10 10v26H48z"/><path d="M68 14v10h10"/><path class="acc" d="M54 34h18M54 42h12"/></g><text class="pn" x="62" y="84">Your readings</text><text class="pf" x="62" y="106">a file, not a sensor</text>
+      </g>
+
+      <g class="part" data-part="parse" transform="translate(166 150)">
+        <rect width="124" height="130"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">2</text>
+        <text class="t" x="62" y="28">PARSE + PIVOT</text>
+        <text class="s" x="62" y="52">events → table</text>
+        <text class="s" x="62" y="72">DD-MM-YYYY</text>
+        <text class="s" x="62" y="88">HH:MM:SS</text>
+        <text class="s" x="62" y="112">3 columns</text><g class="ico"><path d="M44 18h36v32H44zM44 29h36M44 40h36M56 18v32M68 18v32"/></g><text class="pn" x="62" y="84">Sort it</text><text class="pf" x="62" y="106">sugar, food, insulin</text>
+      </g>
+
+      <g class="part" data-part="grid" transform="translate(312 150)">
+        <rect width="124" height="130"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">3</text>
+        <text class="t" x="62" y="28">5-MIN GRID</text>
+        <text class="s" x="62" y="52">mean per slot</text>
+        <text class="s" x="62" y="72">glucose:</text>
+        <text class="s" x="62" y="88">interpolate</text>
+        <text class="s" x="62" y="112">carbs, insulin → 0</text><g class="ico"><path d="M40 48h44M46 44v8M58 44v8M70 44v8M82 44v8"/><path class="acc" d="M42 38l12-12 12 6 14-14"/></g><text class="pn" x="62" y="84">Line it up</text><text class="pf" x="62" y="106">one slot per 5 min</text>
+      </g>
+
+      <g class="part" data-part="scale" transform="translate(458 150)">
+        <rect width="124" height="130"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">4</text>
+        <text class="t" x="62" y="28">MIN-MAX SCALE</text>
+        <text class="s" x="62" y="52">each column → 0…1</text>
+        <text class="s" x="62" y="72">fit on this</text>
+        <text class="s" x="62" y="88">upload only</text>
+        <text class="s hl" x="62" y="112">≠ training scaler</text><g class="ico"><path d="M44 20v30M80 20v30"/><path class="acc" d="M50 35h24M68 29l6 6-6 6"/></g><text class="pn" x="62" y="84">Shrink to 0–1</text><text class="pf" x="62" y="106">so sizes match</text>
+      </g>
+
+      <g class="part" data-part="window" transform="translate(604 150)">
+        <rect width="124" height="130"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">5</text>
+        <text class="t" x="62" y="28">LAST 24 × 3</text>
+        <text class="s" x="62" y="52">2 hours of history</text>
+        <text class="s" x="62" y="72">glucose, carbs,</text>
+        <text class="s" x="62" y="88">insulin</text>
+        <text class="s" x="62" y="112">shape (1, 24, 3)</text><g class="ico"><path d="M40 22h44v26H40z"/><path class="acc" d="M62 22v26M84 22v26"/><path d="M47 22v26M54 22v26"/></g><text class="pn" x="62" y="84">Last 2 hours</text><text class="pf" x="62" y="106">24 readings</text>
+      </g>
+
+      <g class="part" data-part="model" transform="translate(750 110)">
+        <rect width="124" height="210"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">6</text>
+        <text class="t" x="62" y="28" id="model-name">TRANSFORMER</text>
+        <text class="s" x="62" y="62" id="model-l1">Dense → 64</text>
+        <text class="s" x="62" y="82" id="model-l2">+ sine positions</text>
+        <text class="s" x="62" y="106" id="model-l3">4 blocks · 4 heads</text>
+        <text class="s" x="62" y="126" id="model-l4">Flatten → 128 → 6</text>
+        <text class="s" x="62" y="168" id="model-params">331,654 params</text>
+        <text class="s" x="62" y="190" id="model-where">in the app</text><g class="ico"><circle cx="62" cy="70" r="20"/><path class="acc" d="M50 70h24M62 58v24"/><circle class="solid" cx="62" cy="70" r="5"/></g><text class="pn" x="62" y="128">The guesser</text><text class="pf" id="model-plain" x="62" y="150"></text>
+      </g>
+
+      <g class="part" data-part="unscale" transform="translate(896 150)">
+        <rect width="124" height="130"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">7</text>
+        <text class="t" x="62" y="28">INVERSE SCALE</text>
+        <text class="s" x="62" y="52">0…1 → mg/dL</text>
+        <text class="s" x="62" y="72">glucose column</text>
+        <text class="s" x="62" y="88">only</text>
+        <text class="s" x="62" y="112">6 values</text><g class="ico"><path d="M44 20v30M80 20v30"/><path class="acc" d="M74 35H50M56 29l-6 6 6 6"/></g><text class="pn" x="62" y="84">Back to mg/dL</text><text class="pf" x="62" y="106">real units again</text>
+      </g>
+
+      <g class="part dp" data-part="chart" transform="translate(1042 150)">
+        <rect width="124" height="130"/><circle class="no" cx="0" cy="0" r="11"/><text class="no" x="0" y="4">8</text>
+        <text class="t" x="62" y="28">FORECAST</text>
+        <text class="big" id="out-big" x="62" y="70">—</text>
+        <text class="s" id="out-sub" x="62" y="92">mg/dL test MAE</text>
+        <text class="s" x="62" y="112">Chart.js page</text>
+        <text class="s off-label" x="62" y="112">not in the app</text><text class="pn" x="62" y="28">Next 30 min</text><text class="pf" id="out-plain" x="62" y="106"></text>
+      </g>
+
+      <!-- title block -->
+      <g class="titleblock" transform="translate(905 440)">
+        <rect width="285" height="26"/>
+        <text x="10" y="17">GLUCOMETER · ONE FORECAST · SHEET 1/1</text>
+      </g>
+    </svg>
+    <figcaption class="plain">Read left to right: the file is cleaned up, the last two hours go into the model, and six readings come out. Tap any box to learn what it does.</figcaption>
+    <figcaption class="tech">Boxes 2–3 run in <code>process_xml_data()</code>, boxes 4–7 in <code>make_prediction()</code>. The model was trained once in the notebook; the app only loads it. Box 8 is dashed when the LSTM is chosen, because the app does not ship it.</figcaption>
+  </figure>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <div class="panels">
+    <section class="readout" aria-labelledby="ro-h">
+      <h2 id="ro-h">Result</h2>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <div class="stats">
+        <div><span class="k">Test MAE, all 6 steps</span><span class="v" id="r-mae">—</span></div>
+        <div><span class="k">Test RMSE, all 6 steps</span><span class="v" id="r-rmse">—</span></div>
+        <div><span class="k" id="r-step-k">MAE at this step</span><span class="v" id="r-step">—</span></div>
+        <div><span class="k">Parameters</span><span class="v" id="r-params">—</span></div>
+      </div>
+      <svg id="chart" viewBox="0 0 440 210" role="img" aria-labelledby="chart-t"><title id="chart-t">The example file's last two hours of glucose, and the 30-minute forecast window</title></svg>
+      <p class="fine" id="ceiling"></p>
+    </section>
+
+    <section class="detail" id="detail" aria-labelledby="d-title" tabindex="-1">
+      <p class="eyebrow" id="d-no"></p>
+      <h2 id="d-title"></h2>
+      <p id="d-spec"></p>
+      <h3 class="tech">Formula</h3>
+      <pre class="tech" id="d-formula"></pre>
+      <h3 class="tech">Implemented in</h3>
+      <p class="plain fine">Want the maths and the exact code? Use "Show the technical version" at the top.</p>
+      <ul class="tech" id="d-refs"></ul>
+    </section>
+  </div>
+
+  <section id="text-version" class="textver" aria-labelledby="tv-h">
+    <h2 id="tv-h">Text version</h2>
+    <p>The same content as the diagram, as a list, for the settings chosen above.</p>
+    <ol id="tv-steps"></ol>
+    <h3>All results</h3>
+    <div class="tablewrap"><table id="tv-table"><caption>Test error on held-out windows of OhioT1DM patient 559, in mg/dL. Per-step errors come from eval_steps.py: the app's own Transformer file and a retrained LSTM, so they average slightly differently from the "all steps" column.</caption></table></div>
+  </section>
+</main>
+
+<footer>
+  <p>Numbers come from <code>data.json</code>, built by <code>build_data.py</code> from the saved outputs of the project's training notebook. mg/dL errors are the notebook's scaled errors × 360, the glucose range its scaler saw (40–400 mg/dL). Per-step errors: <code>eval_steps.py</code>; example forecast: <code>run_example.py</code>. Code links point to commit <span id="commit"></span>. Not clinically validated.</p>
+</footer>
+<noscript><p class="note">This page needs JavaScript for the interactive diagram.</p></noscript>
+<script src="app.js?v=4"></script>
+</body>
+</html>

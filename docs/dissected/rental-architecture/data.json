@@ -1,0 +1,418 @@
+{
+ "code_ref": {
+  "repo": "https://github.com/Atishmondi/rental-system",
+  "commit": "c29e6b60"
+ },
+ "env": {
+  "generated_at": "2026-10-15T11:58:13.425899+00:00",
+  "python": "3.9.6",
+  "sqlite": "3.51.0",
+  "repeats": 3,
+  "synthetic": true
+ },
+ "runs": {
+  "coupled|normal": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recovery_ms_median": 0.0,
+   "note": ""
+  },
+  "coupled|storage_failure": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 0,
+    "confirmed": 0,
+    "pending": 0,
+    "invoices": []
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    0.451,
+    0.97,
+    0.523
+   ],
+   "recovery_ms_median": 0.5,
+   "note": "Single DB rejects whole command; split preserves booking and retries invoice after storage restored."
+  },
+  "coupled|worker_unavailable": {
+   "status": "n/a",
+   "reason": "No independently running invoice worker in this architecture"
+  },
+  "coupled|duplicate": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recovery_ms_median": 0.0,
+   "note": "Command replay in A/B; event replay in C. Same invoice invariant, different boundary."
+  },
+  "coupled|exit_after_commit": {
+   "status": "n/a",
+   "reason": "No independently running invoice worker in this architecture"
+  },
+  "coupled|cancel_during_outage": {
+   "status": "n/a",
+   "reason": "No independently running invoice worker in this architecture"
+  },
+  "modular|normal": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recovery_ms_median": 0.0,
+   "note": ""
+  },
+  "modular|storage_failure": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 0,
+    "confirmed": 0,
+    "pending": 0,
+    "invoices": []
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    0.592,
+    0.445,
+    0.41
+   ],
+   "recovery_ms_median": 0.4,
+   "note": "Single DB rejects whole command; split preserves booking and retries invoice after storage restored."
+  },
+  "modular|worker_unavailable": {
+   "status": "n/a",
+   "reason": "No independently running invoice worker in this architecture"
+  },
+  "modular|duplicate": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recovery_ms_median": 0.0,
+   "note": "Command replay in A/B; event replay in C. Same invoice invariant, different boundary."
+  },
+  "modular|exit_after_commit": {
+   "status": "n/a",
+   "reason": "No independently running invoice worker in this architecture"
+  },
+  "modular|cancel_during_outage": {
+   "status": "n/a",
+   "reason": "No independently running invoice worker in this architecture"
+  },
+  "split|normal": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 1,
+    "invoices": []
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    32.223,
+    31.088,
+    28.473
+   ],
+   "recovery_ms_median": 31.1,
+   "note": ""
+  },
+  "split|storage_failure": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 1,
+    "invoices": []
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    27.586,
+    28.34,
+    28.462
+   ],
+   "recovery_ms_median": 28.3,
+   "note": "Single DB rejects whole command; split preserves booking and retries invoice after storage restored."
+  },
+  "split|worker_unavailable": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 1,
+    "invoices": []
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    28.249,
+    28.238,
+    28.831
+   ],
+   "recovery_ms_median": 28.2,
+   "note": ""
+  },
+  "split|duplicate": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 1,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    27.628,
+    27.795,
+    27.153
+   ],
+   "recovery_ms_median": 27.6,
+   "note": "Command replay in A/B; event replay in C. Same invoice invariant, different boundary."
+  },
+  "split|exit_after_commit": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 1,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 1,
+    "pending": 0,
+    "invoices": [
+     "active v1"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    27.616,
+    27.234,
+    27.098
+   ],
+   "recovery_ms_median": 27.2,
+   "note": ""
+  },
+  "split|cancel_during_outage": {
+   "status": "final",
+   "passed": 3,
+   "repeats": 3,
+   "before": {
+    "bookings": 1,
+    "confirmed": 0,
+    "pending": 2,
+    "invoices": []
+   },
+   "after": {
+    "bookings": 1,
+    "confirmed": 0,
+    "pending": 0,
+    "invoices": [
+     "void v2"
+    ]
+   },
+   "amount_minor": 150000,
+   "recovery_ms": [
+    58.002,
+    54.778,
+    64.914
+   ],
+   "recovery_ms_median": 58.0,
+   "note": ""
+  }
+ },
+ "pricing": {
+  "coupled": {
+   "historical": 350000,
+   "new": 315000
+  },
+  "modular": {
+   "historical": 350000,
+   "new": 315000
+  },
+  "split": {
+   "historical": 350000,
+   "new": 315000
+  }
+ },
+ "migration": {
+  "source_mode": "modular",
+  "target_mode": "split",
+  "preserved": true,
+  "invoices": 2
+ },
+ "change_study": {
+  "coupled": {
+   "files": [
+    "pricing.py"
+   ],
+   "added": 2,
+   "removed": 0
+  },
+  "modular": {
+   "files": [
+    "pricing.py"
+   ],
+   "added": 2,
+   "removed": 0
+  },
+  "split": {
+   "files": [
+    "pricing.py"
+   ],
+   "added": 2,
+   "removed": 0
+  }
+ }
+}
