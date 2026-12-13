@@ -3,20 +3,27 @@
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-width: 650px)');
   const root = document.documentElement;
+  const requested = new Set();
   const started = new WeakSet(); // not loop.src: the site caches a copy of the first page with src already set
 
   const start = (loop, intro) => {
     const stage = loop.parentElement;
     const show = (video) => { video.dataset.playing = ''; };
-    const load = (video) => { video.muted = true; video.src = video.dataset.src; }; // muted attribute is ignored on swapped-in nodes
+    const load = (video) => { // muted attribute is ignored on swapped-in nodes
+      if (requested.has(video)) return;
+      requested.add(video);
+      video.muted = true;
+      video.src = video.dataset.src;
+    };
     if (intro) {
       stage.dataset.hold = ''; // the black panel waits, so the still is never seen before the entrance
       const release = () => { delete stage.dataset.hold; };
-      const skip = () => { release(); intro.remove(); sync(); };
+      const skip = () => { release(); intro.remove(); load(loop); sync(); };
       const late = setTimeout(skip, 1500);
       intro.addEventListener('playing', () => { clearTimeout(late); show(intro); release(); }, { once: true });
       intro.addEventListener('error', () => { clearTimeout(late); skip(); }, { once: true });
-      intro.addEventListener('ended', sync);
+      intro.addEventListener('canplaythrough', () => load(loop), { once: true }); // entrance first, so it starts sooner
+      intro.addEventListener('ended', () => { load(loop); sync(); });
       load(intro);
     }
     loop.addEventListener('playing', () => {
@@ -25,10 +32,22 @@
       const frame = loop.requestVideoFrameCallback ? (f) => loop.requestVideoFrameCallback(f) : requestAnimationFrame;
       frame(() => frame(() => stage.querySelector('.backdrop-intro')?.remove()));
     });
-    load(loop);
+    if (!intro) load(loop);
+  };
+
+  // a video that left the page would keep downloading and slow the next page down
+  const drop = (unwanted = (video) => !video.isConnected) => {
+    for (const video of [...requested]) {
+      if (!unwanted(video)) continue;
+      requested.delete(video);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
   };
 
   const sync = () => {
+    drop();
     const loop = document.querySelector('.backdrop-video:not(.backdrop-intro)');
     if (!loop) return;
     let intro = loop.parentElement.querySelector('.backdrop-intro');
@@ -45,11 +64,19 @@
     }
     const active = intro && !intro.ended ? intro : loop;
     if (document.hidden || root.dataset.motionPaused === 'true') active.pause();
-    else active.play().catch(() => {}); // autoplay refused: the still picture remains
+    else active.play().catch((error) => {
+      // autoplay refused (Safari in Low Power Mode): keep the still and try again on the first click or key press
+      if (error.name !== 'NotAllowedError') return;
+      for (const type of ['click', 'keydown']) document.addEventListener(type, sync, { once: true });
+    });
   };
   // the site swaps <body> contents between pages, and its Pause motion button sets data-motion-paused
   new MutationObserver(sync).observe(document.body, { childList: true });
   new MutationObserver(sync).observe(root, { attributeFilter: ['data-motion-paused'] });
+  // a link was clicked: stop fetching a video that has not been shown yet, so the next page gets the connection
+  new MutationObserver(() => {
+    if (root.hasAttribute('data-navigation-pending')) drop((video) => !('playing' in video.dataset));
+  }).observe(root, { attributeFilter: ['data-navigation-pending'] });
   document.addEventListener('visibilitychange', sync);
   still.addEventListener('change', sync);
   sync();
