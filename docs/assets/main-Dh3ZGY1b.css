@@ -10,7 +10,7 @@ body[data-page=projects] .page-backdrop>.backdrop-image{animation:projects-figur
 body[data-page=projects] .page-backdrop::after{content:"";position:absolute;inset:0;background:#000;clip-path:polygon(100% 0,100% 0,145% 100%,145% 100%);animation:projects-slash .6s cubic-bezier(.7,0,.2,1) backwards}
 }
 /* project pages: no still before the sink-in entrance, or he would be seen twice (the player removes .backdrop-intro when it is done or skipped) */
-@media(min-width:651px) and (prefers-reduced-motion:no-preference){.project-detail .page-backdrop:has(.backdrop-intro) .backdrop-image{visibility:hidden}}
+@media(min-width:651px) and (prefers-reduced-motion:no-preference){:is(.project-detail,body:is([data-page=skills],[data-page=about])) .page-backdrop:has(.backdrop-intro) .backdrop-image{visibility:hidden}}
 @keyframes projects-figure-in{from{transform:translateX(9%) scale(1.07)}}
 @keyframes projects-slash{from{clip-path:polygon(-45% 0,100% 0,145% 100%,0 100%)}}
 
@@ -27,3 +27,25 @@ body[data-page=projects] .page-backdrop>:is(.backdrop-image,.backdrop-video){--z
 }
 @media(min-width:1700px){body[data-page=projects]{--h:1150px}}
 @media(min-width:651px) and (max-width:1050px){body[data-page=projects]{--h:940px;--p:.63}}
+
+/* Skills: Pause motion beside "Explore skills", readable on the bright wall; phones have no motion on Skills or About to pause */
+.skills-scroll+.bubbles-control{margin:15px 0 0 24px;min-height:44px;color:var(--ink);text-shadow:0 1px 8px #071127}
+.skills-scroll+.bubbles-control:hover{color:var(--accent)}
+@media(max-width:650px){body:is([data-page=skills],[data-page=about]) .bubbles-control{display:none!important}}
+
+/* About: picture at 80% size, up and to the left so the face is clear of the menu. The wrapper is mirrored, so its left is the screen's right;
+   ::before carries the picture's white background on into the opened space, but not before the entrance has started */
+@media(min-width:651px){
+body[data-page=about] .artwork-reflection>:is(.backdrop-image,.backdrop-video){inset:0 auto auto 15.5%;width:calc(max(100%,max(900px,100svh)*1.778)*.8);height:auto;aspect-ratio:16/9;-webkit-mask:linear-gradient(90deg,#0000,#000 5% 88%,#0000),linear-gradient(#000 80%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 5% 88%,#0000),linear-gradient(#000 80%,#0000);mask-composite:intersect}
+body[data-page=about] .artwork-reflection::before{content:"";position:absolute;inset:0 auto auto 0;width:26%;height:calc(max(100vw,max(900px,100svh)*1.778)*.45);background:linear-gradient(90deg,#fafcfb 85%,#fafcfb00);-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000);transition:opacity .3s}
+body[data-page=about] .artwork-reflection:has(.backdrop-intro:not([data-playing]))::before{opacity:0}
+}
+
+/* page menu: the About video over the same still. The id outranks the per-page picture positions; the shade has to be repeated above the video,
+   and the still stays away until the splash starts */
+#page-menu .menu-art video{object-fit:cover;object-position:left center;scale:1 1;transform:none;transition:none}
+.menu-art:has(video)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07112773,#07112726 35%,#071127d1 63%,#071127)}
+.menu-art[data-hold]{background-image:none}
+
+/* Skills: picture at 82% size, edges fading into the page colour */
+@media(min-width:651px){body[data-page=skills] .page-backdrop>:is(.backdrop-image,.backdrop-video){inset:0 auto auto 8%;width:82%;height:auto;aspect-ratio:16/9;-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000),linear-gradient(#000 80%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000),linear-gradient(#000 80%,#0000);mask-composite:intersect}}

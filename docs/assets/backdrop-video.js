@@ -1,5 +1,5 @@
 // Plays the backdrop video over the still picture: an optional one-off entrance (.backdrop-intro), then the loop.
-// The still stays for phones, reduced motion and data saver.
+// The still stays for phones, reduced motion and data saver. The page menu plays the About video the same way.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-width: 650px)');
   const root = document.documentElement;
@@ -48,7 +48,10 @@
 
   const sync = () => {
     drop();
-    const loop = document.querySelector('.backdrop-video:not(.backdrop-intro)');
+    for (const stage of document.querySelectorAll('.page-backdrop, .menu-art')) run(stage);
+  };
+  const run = (stage) => {
+    const loop = stage.querySelector('.backdrop-video:not(.backdrop-intro)');
     if (!loop) return;
     let intro = loop.parentElement.querySelector('.backdrop-intro');
     if (still.matches || navigator.connection?.saveData) {
@@ -63,7 +66,8 @@
       start(loop, intro);
     }
     const active = intro && !intro.ended ? intro : loop;
-    if (document.hidden || root.dataset.motionPaused === 'true') active.pause();
+    const covered = stage.matches('.page-backdrop') && document.querySelector('.page-menu[open]');
+    if (document.hidden || covered || root.dataset.motionPaused === 'true') active.pause();
     else active.play().catch((error) => {
       // autoplay refused (Safari in Low Power Mode): keep the still and try again on the first click or key press
       if (error.name !== 'NotAllowedError') return;
@@ -73,6 +77,16 @@
   // the site swaps <body> contents between pages, and its Pause motion button sets data-motion-paused
   new MutationObserver(sync).observe(document.body, { childList: true });
   new MutationObserver(sync).observe(root, { attributeFilter: ['data-motion-paused'] });
+  // the menu's videos exist only while it is open, so they cost nothing until then and the entrance replays each time
+  document.addEventListener('portfolio:menu', ({ detail }) => {
+    const art = document.querySelector('.menu-art');
+    const paused = root.dataset.motionPaused === 'true';
+    if (detail.open && !still.matches && !paused && !navigator.connection?.saveData) {
+      const video = (name, attributes) => `<video ${attributes} data-src="/personal-portfolio-site/assets/media/backdrop/${name}.mp4" muted playsinline disablepictureinpicture tabindex="-1"></video>`;
+      art.innerHTML = video('about', 'class="backdrop-video" loop') + video('about-intro', 'class="backdrop-video backdrop-intro"');
+    } else art?.replaceChildren();
+    sync();
+  });
   // a link was clicked: stop fetching a video that has not been shown yet, so the next page gets the connection
   new MutationObserver(() => {
     if (root.hasAttribute('data-navigation-pending')) drop((video) => !('playing' in video.dataset));
