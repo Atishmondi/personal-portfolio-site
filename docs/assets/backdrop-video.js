@@ -3,7 +3,10 @@
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-width: 650px)');
   const root = document.documentElement;
-  const ahead = new Map(); // entrances of other pages, already downloaded
+  // the .hevc.mp4 twins look the same but need far less internet speed, for browsers that can play them
+  const hevc = document.createElement('video').canPlayType('video/mp4; codecs="hvc1.1.6.L150.90"') === 'probably';
+  const address = (src) => (hevc && !src.endsWith('/home.mp4') ? src.replace('.mp4', '.hevc.mp4') : src); // Home's twin would be bigger
+  const ahead = new Map(); // videos of other pages, already downloaded
   const requested = new Set();
   const started = new WeakSet(); // not loop.src: the site caches a copy of the first page with src already set
 
@@ -14,7 +17,13 @@
       if (requested.has(video)) return;
       requested.add(video);
       video.muted = true;
-      video.src = ahead.get(video.dataset.src) ?? video.dataset.src;
+      video.preload = 'auto';
+      // play once enough has arrived to keep going without freezing; after 6 seconds play whatever there is
+      const ready = () => { video.dataset.ready = ''; sync(); };
+      video.addEventListener('canplaythrough', ready, { once: true });
+      setTimeout(ready, 6000);
+      const url = address(video.dataset.src);
+      video.src = ahead.get(url) ?? url;
     };
     if (intro) {
       stage.dataset.hold = ''; // the black panel waits, so the still is never seen before the entrance
@@ -74,6 +83,7 @@
   const sync = () => {
     drop();
     for (const stage of document.querySelectorAll('.page-backdrop, .menu-art')) run(stage);
+    if (document.readyState === 'complete' && !document.querySelector('.page-backdrop .backdrop-video')) fetchAhead(); // Contact, CV
   };
   const run = (stage) => {
     const loop = stage.querySelector('.backdrop-video:not(.backdrop-intro)');
@@ -96,7 +106,7 @@
     if (document.hidden || covered || root.dataset.motionPaused === 'true') {
       intro?.pause();
       loop.pause();
-    } else active.play().catch((error) => {
+    } else if ('ready' in active.dataset) active.play().catch((error) => {
       // autoplay refused (Safari in Low Power Mode): keep the still and try again on the first click or key press
       if (error.name !== 'NotAllowedError') return;
       for (const type of ['click', 'keydown']) document.addEventListener(type, sync, { once: true });
@@ -115,15 +125,17 @@
     } else art?.replaceChildren();
     sync();
   });
-  // once this page's loop has arrived, quietly download the other entrances so those pages start at once
+  // once this page's loop has arrived, quietly download what the other pages start with
   let fetching; // one round per page
   const fetchAhead = async () => {
     if (fetching || root.hasAttribute('data-navigation-pending') || still.matches || navigator.connection?.saveData) return;
     fetching = new AbortController();
     const { signal } = fetching;
     try {
-      for (const name of ['projects', 'skills', 'about', 'underwater']) {
-        const url = `/personal-portfolio-site/assets/media/backdrop/${name}-intro.mp4`;
+      const names = ['projects-intro', 'skills-intro', 'about-intro', 'underwater-intro', 'home']; // Home is the biggest
+      if (document.body.dataset.page === 'projects') names.unshift(...names.splice(3, 1)); // the project pages come next
+      for (const name of names) {
+        const url = address(`/personal-portfolio-site/assets/media/backdrop/${name}.mp4`);
         if (ahead.has(url)) continue;
         const response = await fetch(url, { signal, priority: 'low' });
         if (!response.ok) return;
@@ -148,5 +160,6 @@
   document.addEventListener('dragstart', (event) => { if (event.target.closest?.('a')) event.preventDefault(); });
   document.addEventListener('visibilitychange', sync);
   still.addEventListener('change', sync);
+  window.addEventListener('load', sync);
   sync();
 })();
