@@ -3,6 +3,7 @@
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-width: 650px)');
   const root = document.documentElement;
+  const ahead = new Map(); // entrances of other pages, already downloaded
   const requested = new Set();
   const started = new WeakSet(); // not loop.src: the site caches a copy of the first page with src already set
 
@@ -13,7 +14,7 @@
       if (requested.has(video)) return;
       requested.add(video);
       video.muted = true;
-      video.src = video.dataset.src;
+      video.src = ahead.get(video.dataset.src) ?? video.dataset.src;
     };
     if (intro) {
       stage.dataset.hold = ''; // the black panel waits, so the still is never seen before the entrance
@@ -114,9 +115,34 @@
     } else art?.replaceChildren();
     sync();
   });
+  // once this page's loop has arrived, quietly download the other entrances so those pages start at once
+  let fetching; // one round per page
+  const fetchAhead = async () => {
+    if (fetching || still.matches || navigator.connection?.saveData) return;
+    fetching = new AbortController();
+    const { signal } = fetching;
+    try {
+      for (const name of ['projects', 'skills', 'about', 'underwater']) {
+        const url = `/personal-portfolio-site/assets/media/backdrop/${name}-intro.mp4`;
+        if (ahead.has(url)) continue;
+        const response = await fetch(url, { signal, priority: 'low' });
+        if (!response.ok) return;
+        ahead.set(url, URL.createObjectURL(await response.blob()));
+      }
+    } catch { /* aborted or offline: the page then loads its entrance itself */ }
+  };
+  const arrivedLoop = ({ target: loop }) => {
+    if (!loop.matches?.('.page-backdrop .backdrop-video:not(.backdrop-intro)') || !loop.buffered.length) return;
+    // 20 seconds in hand is plenty: Home's video is 51 seconds long
+    if (loop.buffered.end(loop.buffered.length - 1) >= Math.min(loop.duration - 0.1, loop.currentTime + 20)) fetchAhead();
+  };
+  for (const type of ['progress', 'timeupdate']) document.addEventListener(type, arrivedLoop, true);
   // a link was clicked: stop fetching a video that has not been shown yet, so the next page gets the connection
   new MutationObserver(() => {
-    if (root.hasAttribute('data-navigation-pending')) drop((video) => !('playing' in video.dataset));
+    if (!root.hasAttribute('data-navigation-pending')) return;
+    drop((video) => !('playing' in video.dataset));
+    fetching?.abort();
+    fetching = null;
   }).observe(root, { attributeFilter: ['data-navigation-pending'] });
   // a click that slides a few pixels would otherwise start dragging the link, and the click is lost
   document.addEventListener('dragstart', (event) => { if (event.target.closest?.('a')) event.preventDefault(); });
