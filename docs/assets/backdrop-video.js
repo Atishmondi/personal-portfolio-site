@@ -118,7 +118,7 @@
   // once this page's loop has arrived, quietly download the other entrances so those pages start at once
   let fetching; // one round per page
   const fetchAhead = async () => {
-    if (fetching || still.matches || navigator.connection?.saveData) return;
+    if (fetching || root.hasAttribute('data-navigation-pending') || still.matches || navigator.connection?.saveData) return;
     fetching = new AbortController();
     const { signal } = fetching;
     try {
