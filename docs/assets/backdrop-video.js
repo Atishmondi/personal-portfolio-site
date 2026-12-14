@@ -10,6 +10,9 @@
   const requested = new Set();
   const started = new WeakSet(); // not loop.src: the site caches a copy of the first page with src already set
 
+  const loading = () => root.hasAttribute('data-loading'); // the loading screen covers the page
+  const patience = () => (loading() ? 4500 : 1500);
+
   const start = (loop, intro) => {
     const stage = loop.parentElement;
     const show = (video) => { video.dataset.playing = ''; };
@@ -29,7 +32,7 @@
       stage.dataset.hold = ''; // the black panel waits, so the still is never seen before the entrance
       const release = () => { delete stage.dataset.hold; };
       const skip = () => { release(); intro.remove(); load(loop); sync(); };
-      const late = setTimeout(skip, 1500);
+      const late = setTimeout(skip, patience());
       intro.addEventListener('playing', () => { clearTimeout(late); show(intro); release(); }, { once: true });
       intro.addEventListener('error', () => { clearTimeout(late); skip(); }, { once: true });
       // the loop waits until the whole entrance has arrived: sharing the connection makes the entrance stutter
@@ -62,7 +65,7 @@
     if (!intro) {
       // Home hides its still so it never flashes before the video; bring it back if the video is late or fails
       const useStill = () => { stage.dataset.still = ''; };
-      const late = setTimeout(useStill, 1500);
+      const late = setTimeout(useStill, patience());
       loop.addEventListener('playing', () => clearTimeout(late), { once: true });
       loop.addEventListener('error', useStill, { once: true });
       load(loop);
@@ -103,7 +106,7 @@
     }
     const active = intro && !intro.ended ? intro : loop;
     const covered = stage.matches('.page-backdrop') && document.querySelector('.page-menu[open]');
-    if (document.hidden || covered || root.dataset.motionPaused === 'true') {
+    if (document.hidden || covered || loading() || root.dataset.motionPaused === 'true') {
       intro?.pause();
       loop.pause();
     } else if ('ready' in active.dataset) active.play().catch((error) => {
@@ -114,7 +117,7 @@
   };
   // the site swaps <body> contents between pages, and its Pause motion button sets data-motion-paused
   new MutationObserver(sync).observe(document.body, { childList: true });
-  new MutationObserver(sync).observe(root, { attributeFilter: ['data-motion-paused'] });
+  new MutationObserver(sync).observe(root, { attributeFilter: ['data-motion-paused', 'data-loading'] });
   // the menu's videos exist only while it is open, so they cost nothing until then and the entrance replays each time
   document.addEventListener('portfolio:menu', ({ detail }) => {
     const art = document.querySelector('.menu-art');
