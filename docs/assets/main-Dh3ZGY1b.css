@@ -8,7 +8,7 @@
 body[data-page=projects] .page-backdrop>.backdrop-image{animation:projects-figure-in .75s .12s cubic-bezier(.16,1,.3,1) backwards}
 }
 /* project pages: no still before the sink-in entrance, or he would be seen twice (the player removes .backdrop-intro when it is done or skipped) */
-@media(min-width:651px) and (prefers-reduced-motion:no-preference){:is(.project-detail,body:is([data-page=projects],[data-page=skills],[data-page=about])) .page-backdrop:has(.backdrop-intro) .backdrop-image{visibility:hidden}}
+@media(min-width:651px) and (prefers-reduced-motion:no-preference){:is(.project-detail,body:is([data-page=projects],[data-page=skills],[data-page=about])) .page-backdrop:has(.backdrop-intro,.backdrop-video[data-playing]) .backdrop-image{visibility:hidden;transition:visibility 0s .5s}body[data-page=index] .page-backdrop:not([data-still]) .backdrop-image{visibility:hidden}body[data-page=index] .backdrop-video{transition-duration:.25s}}
 @keyframes projects-figure-in{from{transform:translateX(9%) scale(1.07)}}
 
 

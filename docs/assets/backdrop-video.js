@@ -22,17 +22,41 @@
       const late = setTimeout(skip, 1500);
       intro.addEventListener('playing', () => { clearTimeout(late); show(intro); release(); }, { once: true });
       intro.addEventListener('error', () => { clearTimeout(late); skip(); }, { once: true });
-      intro.addEventListener('canplaythrough', () => load(loop), { once: true }); // entrance first, so it starts sooner
+      // the loop waits until the whole entrance has arrived: sharing the connection makes the entrance stutter
+      const arrived = () => {
+        const { buffered, duration } = intro;
+        if (buffered.length && buffered.end(buffered.length - 1) >= duration - 0.1) load(loop);
+      };
+      for (const type of ['progress', 'canplaythrough', 'timeupdate']) intro.addEventListener(type, arrived);
+      // a video needs a moment to get going, so the loop starts just before the entrance ends
+      const lead = () => {
+        if (!intro.isConnected) return;
+        if (intro.duration - intro.currentTime > 0.07) intro.requestVideoFrameCallback(lead);
+        else if (!intro.paused && loop.readyState > 2) loop.play().catch(() => {});
+      };
+      intro.requestVideoFrameCallback?.(lead);
       intro.addEventListener('ended', () => { load(loop); sync(); });
       load(intro);
     }
     loop.addEventListener('playing', () => {
-      show(loop);
-      // keep the entrance's last frame on top until the loop has really drawn
+      // swap in one step once the loop has really drawn: the edges are see-through, so showing both brightens them
+      const swap = () => {
+        show(loop);
+        void getComputedStyle(loop).opacity; // apply it now, while the entrance still switches the fade-in off
+        stage.querySelector('.backdrop-intro')?.remove();
+      };
+      if (!stage.querySelector('.backdrop-intro')) return swap();
       const frame = loop.requestVideoFrameCallback ? (f) => loop.requestVideoFrameCallback(f) : requestAnimationFrame;
-      frame(() => frame(() => stage.querySelector('.backdrop-intro')?.remove()));
+      frame(swap);
     });
-    if (!intro) load(loop);
+    if (!intro) {
+      // Home hides its still so it never flashes before the video; bring it back if the video is late or fails
+      const useStill = () => { stage.dataset.still = ''; };
+      const late = setTimeout(useStill, 1500);
+      loop.addEventListener('playing', () => clearTimeout(late), { once: true });
+      loop.addEventListener('error', useStill, { once: true });
+      load(loop);
+    }
   };
 
   // a video that left the page would keep downloading and slow the next page down
@@ -58,6 +82,7 @@
       loop.pause();
       delete loop.dataset.playing;
       delete loop.parentElement.dataset.hold;
+      loop.parentElement.dataset.still = '';
       intro?.remove();
       return;
     }
@@ -67,8 +92,10 @@
     }
     const active = intro && !intro.ended ? intro : loop;
     const covered = stage.matches('.page-backdrop') && document.querySelector('.page-menu[open]');
-    if (document.hidden || covered || root.dataset.motionPaused === 'true') active.pause();
-    else active.play().catch((error) => {
+    if (document.hidden || covered || root.dataset.motionPaused === 'true') {
+      intro?.pause();
+      loop.pause();
+    } else active.play().catch((error) => {
       // autoplay refused (Safari in Low Power Mode): keep the still and try again on the first click or key press
       if (error.name !== 'NotAllowedError') return;
       for (const type of ['click', 'keydown']) document.addEventListener(type, sync, { once: true });
@@ -91,6 +118,8 @@
   new MutationObserver(() => {
     if (root.hasAttribute('data-navigation-pending')) drop((video) => !('playing' in video.dataset));
   }).observe(root, { attributeFilter: ['data-navigation-pending'] });
+  // a click that slides a few pixels would otherwise start dragging the link, and the click is lost
+  document.addEventListener('dragstart', (event) => { if (event.target.closest?.('a')) event.preventDefault(); });
   document.addEventListener('visibilitychange', sync);
   still.addEventListener('change', sync);
   sync();
