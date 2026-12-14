@@ -36,7 +36,7 @@
     if (done === 1) return leave();
     count.textContent = Math.round(done * 100);
     line.style.transform = `scaleX(${done})`;
-    requestAnimationFrame(tick);
+    setTimeout(tick, 16); // not requestAnimationFrame: Safari can hold that back while the page loads
   };
   // slow internet: do not make anyone wait for the waiting screen
   let late = setTimeout(leave, 1500);
